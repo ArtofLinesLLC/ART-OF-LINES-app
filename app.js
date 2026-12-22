@@ -1,0 +1,179 @@
+{
+const A = window.APP, $ = s => document.querySelector(s), view = $('#view');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const money = n => '$' + Number(n).toFixed(2);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+const HEART = '<svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/></svg>';
+let products = [], by = {}, saved = load('aol-saved', []), bag = load('aol-bag', []), useCode = load('aol-code', false);
+let shown = 24, sort = 'featured', term = '', picked = {}, installEvent = null;
+const liveDone = new Set();
+
+/* ---------- helpers ---------- */
+const pic = (p, w = 500, n = 0) => {
+  const f = p.i[n]; if (!f) return '';
+  if (A.preview) return A.preview[p.h] || '';
+  const u = f.startsWith('http') ? f : A.images + f;
+  return u + (u.includes('?') ? '&' : '?') + 'width=' + w;
+};
+const range = p => { const x = p.v.length ? p.v.map(v => v[2]) : p.r; return [Math.min(...x), Math.max(...x)] };
+const inStock = p => !p.v.length || p.v.some(v => v[4]);
+const wasPrice = p => { const m = range(p)[0], v = p.v.find(v => v[2] === m); return v && v[3] > m ? v[3] : 0 };
+const priceHTML = p => { const [a, b] = range(p), w = wasPrice(p); return (w ? `<s>${money(w)}</s>` : '') + (a < b ? 'From ' : '') + money(a) };
+const heart = h => `<button class="heart" data-save="${esc(h)}" aria-pressed="${saved.includes(h)}" aria-label="Save ${esc(by[h].t)}">${HEART}</button>`;
+const card = p => `<article class="card"><a href="#p-${esc(p.h)}"><span class="pic"><img src="${esc(pic(p))}" alt="" loading="lazy">${
+  !inStock(p) ? '<span class="tag out">Sold out</span>' : wasPrice(p) ? '<span class="tag">Sale</span>' : ''}</span><h3>${esc(p.t)}</h3><p>${priceHTML(p)}</p></a>${heart(p.h)}</article>`;
+const from = c => products.filter(p => p.c.includes(c)).sort((a, b) => inStock(b) - inStock(a));
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2000) };
+const badge = () => { const n = bag.reduce((s, x) => s + x.q, 0), e = $('#count'); e.hidden = !n; e.textContent = n };
+
+/* ---------- live store data (Shopify Storefront API) ---------- */
+async function gql(query, variables) {
+  const r = await fetch(A.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }) });
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json(); if (j.errors) throw new Error(j.errors[0].message); return j.data;
+}
+const idOf = gid => gid.split('/').pop();
+async function liveCollection(c) {
+  if (A.preview || liveDone.has(c)) return; liveDone.add(c);
+  const d = await gql(`query($c:String!){collection(handle:$c){products(first:60,sortKey:CREATED,reverse:true){nodes{handle title productType createdAt availableForSale featuredImage{url} priceRange{minVariantPrice{amount} maxVariantPrice{amount}}}}}}`, { c });
+  let added = 0;
+  for (const n of d.collection?.products.nodes || []) {
+    const p = by[n.handle], r = [+n.priceRange.minVariantPrice.amount, +n.priceRange.maxVariantPrice.amount];
+    if (p) { if (!p.c.includes(c)) { p.c.push(c); added++ } continue }
+    const q = { h: n.handle, t: n.title, k: n.productType, d: n.createdAt.slice(0, 10), b: '', i: n.featuredImage ? [n.featuredImage.url] : [], o: [], v: [], r, c: [c] };
+    by[q.h] = q; products.unshift(q); added++;
+  }
+  if (added) refresh();
+}
+async function liveProduct(h) {
+  if (A.preview || liveDone.has('p:' + h)) return; liveDone.add('p:' + h);
+  const { product: n } = await gql(`query($h:String!){product(handle:$h){title description productType createdAt options{name} images(first:8){nodes{url}} variants(first:100){nodes{id title availableForSale price{amount} compareAtPrice{amount}}}}}`, { h });
+  if (!n) return;
+  const p = by[h] || (products.unshift(by[h] = { h, c: [] }), by[h]);
+  Object.assign(p, { t: n.title, b: n.description, k: n.productType, d: n.createdAt.slice(0, 10), i: n.images.nodes.map(x => x.url), o: n.options.map(o => o.name),
+    v: n.variants.nodes.map(v => [idOf(v.id), v.title, +v.price.amount, +(v.compareAtPrice?.amount || 0), +v.availableForSale]) });
+  if (location.hash === '#p-' + h) refresh();
+}
+const quiet = f => f.catch(() => {}); // offline or blocked: the built-in catalog keeps working
+
+/* ---------- screens ---------- */
+function home() {
+  const hero = by[A.hero] || products[0];
+  const drop = from('new-arrivals').slice(0, 10), best = from('best-sellers').slice(0, 10);
+  const installed = A.preview || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  view.innerHTML = `<div class="promo">${esc(A.welcomeText)} with ${esc(A.welcomeCode)}</div>
+  <a class="hero" href="#p-${esc(hero.h)}"><img src="${esc(pic(hero, 1000))}" alt="${esc(hero.t)}"><div class="wrap"><h1>Every line has a story</h1><p>Freehand abstract art by one self-taught artist, printed on pieces made just for you.</p><span class="btn">Shop the ${esc(hero.t)}</span></div></a>
+  <div class="wrap">
+  <section><div class="head"><h2>The new drop</h2><a href="#c-new-arrivals">See all</a></div><div class="rail">${drop.map(card).join('')}</div></section>
+  <section><div class="head"><h2>Shop by artwork</h2></div><div class="art">${A.artworks.filter(a => from(a[0]).length).map(([h, t, s, x]) => `<a href="#c-${h}"><img src="${esc(pic(by[x] || from(h)[0]))}" alt="" loading="lazy"><div><h3>${esc(t)}</h3><p>${esc(s)}</p></div></a>`).join('')}</div></section>
+  ${best.length > 1 ? `<section><div class="head"><h2>Best sellers</h2><a href="#c-best-sellers">See all</a></div><div class="rail">${best.map(card).join('')}</div></section>` : ''}
+  </div>
+  ${installed ? '' : `<div class="join"><div class="wrap" style="padding:0"><h2>Keep it on your phone</h2>${installEvent ? '<p>Add the app to your home screen in one tap.</p><button class="btn" id="install">Install the app</button>' : '<p>Add The Art of Lines to your home screen:</p><ol><li>iPhone: tap Share, then Add to Home Screen.</li><li>Android: tap the browser menu, then Install app.</li></ol>'}</div></div>`}
+  <div class="foot"><div class="wrap" style="padding:0"><p>Live Bold! Wear You!</p>${A.preview ? '<p>Preview with 27 of 333 pieces. The full app shows them all.</p>' : ''}<nav aria-label="More">${A.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</nav></div></div>`;
+  quiet(liveCollection('new-arrivals'));
+}
+const chips = cur => `<div class="chips">${[['', 'Everything'], ...A.departments].filter(([h]) => !h || from(h).length).map(([h, t]) => `<a href="#${h ? 'c-' + h : 'shop'}"${h === cur ? ' aria-current="true"' : ''}>${esc(t)}</a>`).join('')}</div>`;
+function sorted(list) {
+  const lo = p => range(p)[0];
+  if (sort === 'new') list = [...list].sort((a, b) => b.d.localeCompare(a.d));
+  if (sort === 'low') list = [...list].sort((a, b) => lo(a) - lo(b));
+  if (sort === 'high') list = [...list].sort((a, b) => lo(b) - lo(a));
+  return list;
+}
+const listing = (list) => { const l = sorted(list); return `<div class="bar"><span>${l.length} ${l.length === 1 ? 'piece' : 'pieces'}</span><select id="sort" aria-label="Sort">${[['featured', 'Featured'], ['new', 'Newest'], ['low', 'Price: low to high'], ['high', 'Price: high to low']].map(([v, t]) => `<option value="${v}"${v === sort ? ' selected' : ''}>${t}</option>`).join('')}</select></div><div class="grid">${l.slice(0, shown).map(card).join('')}</div>${l.length > shown ? '<button class="btn ghost more" id="more">Show more</button>' : ''}` };
+function shop(c) {
+  const art = A.artworks.find(a => a[0] === c), dep = A.departments.find(a => a[0] === c);
+  const list = c ? from(c) : [...products].sort((a, b) => inStock(b) - inStock(a));
+  view.innerHTML = `<div class="wrap"><h1 class="title">${esc(art?.[1] || dep?.[1] || 'Shop')}</h1>${art ? `<p class="sub">${esc(art[2])}</p>` : ''}${chips(c || '')}${listing(list)}</div>`;
+  if (c) quiet(liveCollection(c));
+}
+function search() {
+  view.innerHTML = `<div class="wrap"><h1 class="title">Search</h1><input class="find" id="find" type="search" placeholder="Hoodie, Orbit, socks…" aria-label="Search products" value="${esc(term)}" autocomplete="off"><div id="hits" style="padding-top:18px"></div></div>`;
+  hits(); $('#find').focus();
+}
+function hits() {
+  const w = term.toLowerCase().split(/\s+/).filter(Boolean);
+  const l = w.length ? products.filter(p => { const s = (p.t + ' ' + p.k + ' ' + p.c.join(' ')).toLowerCase(); return w.every(x => s.includes(x) || (x.length > 3 && x.endsWith('s') && s.includes(x.slice(0, -1)))) }).sort((a, b) => inStock(b) - inStock(a)) : [];
+  $('#hits').innerHTML = !w.length ? `<p class="sub" style="margin-top:0">Popular right now</p><div class="grid">${from('best-sellers').slice(0, 8).map(card).join('')}</div>` : l.length ? listing(l) : `<p class="empty">Nothing matches “${esc(term)}”. Try a product type, like “tee” or “bag”.</p>`;
+}
+function savedView() {
+  const l = saved.map(h => by[h]).filter(Boolean);
+  view.innerHTML = l.length ? `<div class="wrap"><h1 class="title">Saved</h1><div class="grid">${l.map(card).join('')}</div></div>` : `<div class="empty"><h1>Nothing saved yet</h1><p>Tap the heart on any piece to keep it here.</p><a class="btn" href="#shop">Browse the shop</a></div>`;
+}
+/* Shopify joins option values with " / ", e.g. "L / Black" */
+const parts = v => v[1].split(' / ');
+function product(h) {
+  const p = by[h];
+  if (!p) { view.innerHTML = '<div class="empty"><h1>Piece not found</h1><p>It may have left the shop.</p><a class="btn" href="#shop">Browse the shop</a></div>'; quiet(liveProduct(h)); return }
+  const multi = p.v.length > 1 && p.v.every(v => parts(v).length === p.o.length);
+  const vals = p.o.map((_, n) => [...new Set(p.v.map(v => parts(v)[n]))]);
+  const sel = picked[h] ||= vals.map(x => x.length === 1 ? x[0] : null);
+  while (sel.length < vals.length) sel.push(vals[sel.length].length === 1 ? vals[sel.length][0] : null);
+  const v = p.v.length === 1 ? p.v[0] : multi ? p.v.find(v => parts(v).every((x, n) => x === sel[n])) : p.v.find(v => v[1] === sel.one);
+  const need = multi ? p.o.find((_, n) => sel[n] == null) : null;
+  const imgs = p.i.map((_, n) => pic(p, 1000, n)).slice(0, A.preview ? 1 : 8);
+  const can = n => x => p.v.some(v => v[4] && parts(v).every((y, m) => m === n ? y === x : sel[m] == null || sel[m] === y));
+  const optsHTML = multi ? p.o.map((o, n) => vals[n].length < 2 ? '' : `<fieldset><legend>${esc(o)}</legend><div class="opts">${vals[n].map(x => `<button data-opt="${n}" data-val="${esc(x)}" aria-pressed="${sel[n] === x}"${can(n)(x) ? '' : ' class="no"'}>${esc(x)}</button>`).join('')}</div></fieldset>`).join('')
+    : p.v.length > 1 ? `<fieldset><legend>Choose one</legend><div class="opts">${p.v.map(v => `<button data-opt="one" data-val="${esc(v[1])}" aria-pressed="${sel.one === v[1]}"${v[4] ? '' : ' class="no"'}>${esc(v[1])}</button>`).join('')}</div></fieldset>` : '';
+  const label = !p.v.length ? 'Loading…' : !inStock(p) ? 'Sold out' : v ? (v[4] ? `Add to bag · ${money(v[2])}` : 'Sold out in this option') : need ? `Choose ${need.toLowerCase()}` : p.v.length > 1 ? 'Choose an option' : 'Not available';
+  const more = p.c.filter(c => A.artworks.some(a => a[0] === c)).flatMap(from).concat(products.filter(q => q.k === p.k && inStock(q))).filter((q, n, a) => q.h !== h && a.indexOf(q) === n).slice(0, 8);
+  const sy = scrollY, gx = $('.gal')?.dataset.h === h ? $('.gal').scrollLeft : 0;
+  view.innerHTML = `<div class="pdp"><div><div class="gal" data-h="${esc(h)}" tabindex="0" aria-label="Photos">${imgs.map((s, n) => `<img src="${esc(s)}" alt="${esc(p.t)}, view ${n + 1}">`).join('')}</div>${imgs.length > 1 ? `<div class="dots">Swipe for ${imgs.length} photos</div>` : ''}</div>
+  <div class="info"><h1>${esc(p.t)}</h1><p class="price">${v ? (v[3] > v[2] ? `<s>${money(v[3])}</s>` : '') + money(v[2]) : priceHTML(p)}</p>${optsHTML}
+  <div class="buy"><button class="btn" id="add" data-id="${v ? v[0] : ''}"${v && v[4] ? '' : ' disabled'}>${esc(label)}</button>${heart(h)}</div>
+  <p class="note">Printed to order just for you. <a class="under" href="${A.store}/products/${esc(h)}" target="_blank" rel="noopener">Size chart and full details</a></p>
+  ${p.b ? `<p class="desc">${esc(p.b)}</p>` : ''}</div></div>
+  ${more.length ? `<div class="wrap"><section><div class="head"><h2>Wear it with</h2></div><div class="rail">${more.map(card).join('')}</div></section></div>` : ''}`;
+  if (gx) $('.gal').scrollLeft = gx; if (sy) scrollTo(0, sy);
+  quiet(liveProduct(h));
+}
+function bagView() {
+  const l = bag.map(x => { const p = by[x.h], v = p?.v.find(v => String(v[0]) === String(x.id)); return p && v && { ...x, p, v } }).filter(Boolean);
+  if (!l.length) { view.innerHTML = '<div class="empty"><h1>Your bag is empty</h1><p>Find a piece that feels like you.</p><a class="btn" href="#c-new-arrivals">See the new drop</a></div>'; return }
+  const sub = l.reduce((s, x) => s + x.q * x.v[2], 0), left = A.freeShipping - sub;
+  const url = `${A.store}/cart/${l.map(x => x.v[0] + ':' + x.q).join(',')}${useCode ? '?discount=' + encodeURIComponent(A.welcomeCode) : ''}`;
+  view.innerHTML = `<div class="wrap bagbox"><h1 class="title">Bag</h1>
+  <div class="ship">${left > 0 ? `${money(left)} away from free US shipping` : 'Over the free US shipping mark'}<i><i style="width:${Math.min(100, sub / A.freeShipping * 100)}%"></i></i></div>
+  ${l.map(x => `<div class="row"><a href="#p-${esc(x.h)}"><img src="${esc(pic(x.p, 300))}" alt=""></a><div><h3>${esc(x.p.t)}</h3><p>${x.v[1] === 'Default Title' ? '' : esc(x.v[1])}</p><div class="qty"><button data-q="-1" data-id="${x.id}" aria-label="One less ${esc(x.p.t)}">−</button><span>${x.q}</span><button data-q="1" data-id="${x.id}" aria-label="One more ${esc(x.p.t)}">+</button></div></div><strong>${money(x.q * x.v[2])}</strong></div>`).join('')}
+  <div class="sum"><label><input type="checkbox" id="code"${useCode ? ' checked' : ''}>First order? Apply ${esc(A.welcomeCode)}</label>
+  <div class="total"><span>Subtotal</span><span>${money(sub)}</span></div><a class="btn wide" id="checkout" href="${esc(url)}" target="_blank" rel="noopener">Check out</a>
+  <p class="note">You pay on The Art of Lines’ secure Shopify checkout. Shipping, tax and any code are worked out there.</p></div></div>`;
+}
+
+/* ---------- routing ---------- */
+let last = '';
+function refresh() {
+  const r = location.hash.slice(1) || 'home', moved = r !== last;
+  if (moved) { shown = 24; sort = 'featured'; if (last) scrollTo(0, 0); last = r }
+  if (r.startsWith('p-')) product(r.slice(2)); else if (r.startsWith('c-')) shop(r.slice(2));
+  else ({ shop, search, saved: savedView, bag: bagView }[r] || home)();
+  if (moved && scrollY) scrollTo(0, 0);
+  const tab = r.startsWith('p-') || r.startsWith('c-') || r === 'search' ? 'shop' : r;
+  document.querySelectorAll('.tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.title = (r.startsWith('p-') && by[r.slice(2)] ? by[r.slice(2)].t + ' | ' : '') + 'The Art of Lines';
+  badge();
+}
+addEventListener('hashchange', refresh);
+$('#searchOpen').onclick = () => location.hash = 'search';
+view.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.save) { const h = b.dataset.save, on = saved.includes(h); saved = on ? saved.filter(x => x !== h) : [h, ...saved]; keep('aol-saved', saved);
+    document.querySelectorAll(`[data-save="${CSS.escape(h)}"]`).forEach(x => x.setAttribute('aria-pressed', !on)); toast(on ? 'Removed from saved' : 'Saved'); if (last === 'saved') savedView() }
+  else if (b.dataset.opt) { const h = last.slice(2), k = b.dataset.opt, val = b.dataset.val; picked[h][k] = picked[h][k] === val ? null : val; product(h); view.querySelectorAll('[data-opt]').forEach(x => x.dataset.opt === k && x.dataset.val === val && x.focus({ preventScroll: true })) }
+  else if (b.id === 'add') { const h = last.slice(2), id = b.dataset.id, x = bag.find(x => x.id === id); x ? x.q++ : bag.push({ h, id, q: 1 }); keep('aol-bag', bag); badge(); toast('Added to your bag') }
+  else if (b.dataset.q) { const x = bag.find(x => x.id === b.dataset.id); x.q += +b.dataset.q; bag = bag.filter(x => x.q > 0); keep('aol-bag', bag); bagView(); badge() }
+  else if (b.id === 'more') { shown += 24; last === 'search' ? hits() : refresh() }
+  else if (b.id === 'install' && installEvent) { installEvent.prompt(); installEvent = null }
+});
+view.addEventListener('change', e => {
+  if (e.target.id === 'sort') { sort = e.target.value; last === 'search' ? hits() : refresh() }
+  if (e.target.id === 'code') { useCode = e.target.checked; keep('aol-code', useCode); bagView() }
+});
+view.addEventListener('input', e => { if (e.target.id === 'find') { term = e.target.value; shown = 24; hits() } });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; if (last === 'home') home() });
+
+fetch('catalog.json').then(r => r.json()).then(d => { products = d; d.forEach(p => by[p.h] = p); refresh() })
+  .catch(() => { view.innerHTML = `<div class="empty"><h1>Couldn’t load the shop</h1><p>Check your connection and try again.</p><a class="btn" href="${A.store}">Open the website</a></div>` });
+if ('serviceWorker' in navigator && !A.preview) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
