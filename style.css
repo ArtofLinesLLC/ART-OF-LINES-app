@@ -29,6 +29,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .say{text-align:center;padding:60px 0 16px}.say p{margin-inline:auto}
 .looks{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 12px}.looks img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--deep)}.looks h3{font-size:18px;font-weight:500;margin:10px 0 3px}.looks p{color:var(--soft);font-size:15px}
 @media(min-width:800px){.hero,.duo{display:grid;grid-template-columns:1fr 1fr;align-items:center;max-width:1200px;margin:auto}.hero img{order:2}.hero>div,.duo>div:last-child{padding:24px 40px}.looks{grid-template-columns:repeat(4,1fr);gap:20px}}
+.trio{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding-inline:16px}.trio>div:last-child{grid-column:1/-1;padding-inline:0}.trio .film button{right:8px;bottom:8px}@media(min-width:800px){.trio{grid-template-columns:1fr 1fr 1fr}.trio>div:last-child{grid-column:auto;padding:24px}}
 section{padding-top:44px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}.head h2{font-size:30px}.head a{font-weight:600;color:var(--acid);padding:8px 0;flex:none}
 .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:16px;margin:0 -16px;padding:0 16px;scrollbar-width:none}.rail>*{flex:0 0 min(44%,240px);scroll-snap-align:start}

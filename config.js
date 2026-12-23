@@ -8,23 +8,25 @@ window.APP = {
   freeShipping: 100,                     // US free-shipping threshold in dollars
   logo: 'Art-of-Lines-logo-white-clear.png',
   // Home screen, matched to the website theme "Worn Loud (Live)". Photos and video come from Shopify > Content > Files.
-  hero: { image: 'orbit-worn-hero.jpg', alt: 'Model wearing the black and white Orbit Cropped Zip Jacket with gold jewelry and a zebra-print mask',
-    title: 'Every line has a story', product: 'orbit-cropped-zip-jacket', button: 'Shop the Orbit jacket',
+  hero: { image: 'orbit-worn-street-clean.jpg', alt: 'Model in the Orbit Cropped Zip Jacket, gold jewelry and zebra-print mask, looking up at the camera on a dark street',
+    title: 'Every line has a story', product: 'orbit-cropped-zip-jacket', button: 'Shop the Orbit Jacket',
     text: 'Freehand abstract art, drawn by one self-taught artist and printed on pieces made just for you. Wearable art for people who refuse to blend in.' },
-  motion: { title: 'Alien Wisdom, in motion', text: 'Handwritten phrases and doodled marks from hood to hem. A journal you can wear.', product: 'thoughts-cotton-hoodie', button: 'Shop the hoodie',
+  motion: { title: 'Alien Wisdom, in motion', text: 'Handwritten phrases and doodled marks from hood to hem. A journal you can wear.', product: 'thoughts-cotton-hoodie', button: 'Shop the Hoodie',
+    image: 'art-of-lines-script-hoodie.jpg', imageAlt: 'The Alien Wisdom hoodie covered in handwritten phrases',
     video: 'https://cdn.shopify.com/videos/c/vp/96e6f9121b1d44fe8b81cfc7c511958f/96e6f9121b1d44fe8b81cfc7c511958f.HD-720p-3.0Mbps-106389100.mp4',
     poster: 'preview_images/96e6f9121b1d44fe8b81cfc7c511958f.thumbnail.0000000000.jpg' },
   looks: { title: 'Worn Loud', note: 'Model photos are AI-styled. Product photos show the exact print.', items: [
-    ['capsule-bomber-jacket', 'capsule-worn-miami-toned.jpg', 'Model wearing the Capsule Bomber Jacket on a pink art deco street'],
-    ['revolution-womens-micro-rib-racer-tank-top', 'revolution-tank-worn-1.jpg', 'Model wearing the black Revolution racer tank top against a teal wall', 'Revolution Racer Tank Top'],
+    ['hyperline-black-n-white-windbreaker', 'hyperline-black-white-street-worn.png', 'Man wearing the Hyperline Black N White Windbreaker with a gold chain, standing on a dark city street at night'],
+    ['capsule-bomber-jacket', 'capsule-sleeves-miami.jpg', 'Model wearing the Capsule Bomber Jacket on a pink art deco street'],
     ['prisim-pulse-chiffon-cropped-jacket', 'prisim-pulse-worn-1.jpg', 'Model wearing the Prisim Pulse cropped jacket and track pants under neon lights'],
-    ['abstract-marbled-umbrella', 'marbled-umbrella-worn-toned.jpg', 'Two models on a beach under the Abstract Marbled Umbrella']
+    ['flow-mens-bomber-jacket', 'flow-bomber-street-worn.png', 'Man with locs wearing the Flow Men’s Bomber Jacket over a black tee, standing on a dark city street at night']
   ] },
   about: { title: 'Art without boundaries', text: 'Raw, rare, and unapologetically bold. Each piece is a journey. Each design, a statement.' },
   artist: { title: 'Meet the artist', image: 'art-of-lines-artist-at-work.jpg', alt: 'The artist drawing freehand white line art on a black canvas, wearing hand-painted jeans',
     text: 'Born in Brooklyn, NY, raised between Georgia and Virginia, this self-taught artist found her voice through freehand design and abstract expression. Every design begins with a free hand and ends with a vision.' },
+  // address, name, line, product whose photo is used, then the collection's own photo if it has one (updates itself from Shopify)
   artworks: [
-    ['alien-wisdom', 'Alien Wisdom', 'Signals, worn out loud', 'thoughts-mineral-washed-crop-hoodie'],
+    ['alien-wisdom', 'Alien Wisdom', 'Signals, worn out loud', 'thoughts-mineral-washed-crop-hoodie', 'https://cdn.shopify.com/s/files/1/0639/6189/1034/collections/3323f4866c4e4910a3f920a00146f74b.png?v=1798057955'],
     ['static', 'Static', 'Layered, stained-glass color', 'static-weekender-bag'],
     ['akashic', 'Akashic', 'One drawing, tees to shorts', 'akashic-crop-top'],
     ['hyperline', 'Hyperline', 'Sharp, fast lines over black', 'hyperline-teal-windbreaker'],

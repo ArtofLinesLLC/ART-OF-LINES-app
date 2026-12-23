@@ -50,8 +50,9 @@ async function liveCollection(c) {
 function rename(c, title) { const a = A.artworks.find(a => a[0] === c); if (!a || !title || a[1] === title) return 0; a[1] = title; return 1 }
 async function liveArtworks() {
   if (A.preview || liveDone.has('artworks')) return; liveDone.add('artworks');
-  const d = await gql(`{${A.artworks.map((a, n) => `a${n}:collection(handle:${JSON.stringify(a[0])}){title}`).join(' ')}}`);
-  if (A.artworks.map((a, n) => rename(a[0], d[`a${n}`]?.title)).some(Boolean) && last === 'home') refresh();
+  const d = await gql(`{${A.artworks.map((a, n) => `a${n}:collection(handle:${JSON.stringify(a[0])}){title image{url}}`).join(' ')}}`);
+  const changed = A.artworks.map((a, n) => { const c = d[`a${n}`], u = c?.image?.url, photo = u && u.includes('?') && u !== a[4]; if (photo) a[4] = u; return rename(a[0], c?.title) || photo });
+  if (changed.some(Boolean) && last === 'home') refresh();
 }
 async function liveProduct(h) {
   if (A.preview || liveDone.has('p:' + h)) return; liveDone.add('p:' + h);
@@ -73,11 +74,11 @@ function home() {
   view.innerHTML = `<div class="promo">${esc(A.welcomeText)} with ${esc(A.welcomeCode)}<br>Free US shipping over $${A.freeShipping}</div>
   <a class="hero" href="#p-${esc(H.product)}"><img src="${file(H.image, 1000)}" alt="${esc(H.alt)}"><div><h1>${esc(H.title)}</h1><p>${esc(H.text)}</p><span class="btn">${esc(H.button)}</span></div></a>
   <div class="wrap"><section><div class="head"><h2>The new drop</h2><a href="#c-new-arrivals">See all</a></div><div class="rail">${drop.map(card).join('')}</div></section></div>
-  ${by[M.product] ? `<section class="duo"><div class="film"><video id="film" src="${M.video}" poster="${file(M.poster, 800)}" muted loop playsinline preload="none" aria-label="${esc(M.title)}"></video><button id="play" aria-label="Play video"></button></div><div>${words(M, '#p-' + M.product, M.button)}</div></section>` : ''}
+  ${by[M.product] ? `<section class="duo${M.image ? ' trio' : ''}"><div class="film"><video id="film" src="${M.video}" poster="${file(M.poster, 800)}" muted loop playsinline preload="none" aria-label="${esc(M.title)}"></video><button id="play" aria-label="Play video"></button></div>${M.image ? `<img src="${file(M.image, 800)}" alt="${esc(M.imageAlt)}" loading="lazy">` : ''}<div>${words(M, '#p-' + M.product, M.button)}</div></section>` : ''}
   <div class="wrap">
   <section><div class="head"><h2>${esc(A.looks.title)}</h2></div><div class="looks">${A.looks.items.filter(l => by[l[0]]).map(([h, f, alt, name]) => `<a href="#p-${h}"><img src="${file(f, 800)}" alt="${esc(alt)}" loading="lazy"><h3>${esc(name || by[h].t)}</h3><p>${priceHTML(by[h])}</p></a>`).join('')}</div><p class="note">${esc(A.looks.note)}</p></section>
   <section class="say">${words(A.about, '#c-best-sellers', 'Shop best sellers')}</section>
-  <section><div class="head"><h2>Shop by artwork</h2></div><div class="art">${A.artworks.filter(a => from(a[0]).length).map(([h, t, s, x]) => `<a href="#c-${h}"><img src="${esc(pic(by[x] || from(h)[0]))}" alt="" loading="lazy"><div><h3>${esc(t)}</h3><p>${esc(s)}</p></div></a>`).join('')}</div></section>
+  <section><div class="head"><h2>Shop by artwork</h2></div><div class="art">${A.artworks.filter(a => from(a[0]).length).map(([h, t, s, x, own]) => `<a href="#c-${h}"><img src="${esc(own ? own + '&width=600' : pic(by[x] || from(h)[0]))}" alt="" loading="lazy"><div><h3>${esc(t)}</h3><p>${esc(s)}</p></div></a>`).join('')}</div></section>
   ${best.length > 1 ? `<section><div class="head"><h2>Best sellers</h2><a href="#c-best-sellers">See all</a></div><div class="rail">${best.map(card).join('')}</div></section>` : ''}
   </div>
   <section class="duo"><img src="${file(A.artist.image, 1000)}" alt="${esc(A.artist.alt)}" loading="lazy"><div>${words(A.artist, '#shop', 'Shop the collection')}</div></section>
