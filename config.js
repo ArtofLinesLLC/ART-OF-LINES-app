@@ -10,11 +10,12 @@ window.APP = {
   artworks: [
     ['orbit', 'Orbit', 'Circular, orbiting line work', 'orbit-sports-duffle-bag'],
     ['static', 'Static', 'Layered, stained-glass color', 'static-weekender-bag'],
-    ['thoughts', 'Alien Wisdom', 'Signals, worn out loud', 'black-thoughts-polo-shirt'],
+    ['alien-wisdom', 'Alien Wisdom', 'Signals, worn out loud', 'black-thoughts-polo-shirt'],
     ['hyperline', 'Hyperline', 'Sharp, fast lines over black', 'hyperline-purple-windbreaker'],
     ['elite-frequency', 'Elite Frequency', 'The newest drawing', 'elite-frequency-graphic-t-shirt'],
     ['akashic', 'Akashic', 'One drawing, tees to shorts', 'akashic-crop-top']
   ],
+  moved: { thoughts: 'alien-wisdom' }, // old collection address: new address, so shared links keep working
   departments: [
     ['new-arrivals', 'New drop'], ['best-sellers', 'Best sellers'], ['womens', 'Women'],
     ['mens-art-of-lines-collection', 'Men'], ['kids', 'Kids'], ['hoodies', 'Men’s hoodies'],

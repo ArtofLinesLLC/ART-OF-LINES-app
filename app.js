@@ -151,6 +151,8 @@ function bagView() {
 /* ---------- routing ---------- */
 let last = '';
 function refresh() {
+  const old = location.hash.slice(3), to = location.hash.startsWith('#c-') && A.moved?.[old];
+  if (to) history.replaceState(null, '', '#c-' + to);
   const r = location.hash.slice(1) || 'home', moved = r !== last;
   if (moved) { shown = 24; sort = 'featured'; if (last) scrollTo(0, 0); last = r }
   if (r.startsWith('p-')) product(r.slice(2)); else if (r.startsWith('c-')) shop(r.slice(2));
