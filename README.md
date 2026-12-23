@@ -22,4 +22,6 @@ The Art of Lines shop as an installable phone app. It runs on GitHub Pages, show
 
 `catalog.json` is a copy of the active products last refreshed on 23 December 2026, so the app opens fast and works offline. When a shopper opens a collection or a product, the app also asks Shopify's public Storefront API for the newest pieces, prices and stock. Products removed from the store stay listed in the app until `catalog.json` is refreshed.
 
+`SYNC.md` explains how the app is kept in step with the shop.
+
 There are no passwords or keys in these files. Never add a Shopify Admin API token to this repository.

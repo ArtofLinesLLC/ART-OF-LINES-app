@@ -1,0 +1,27 @@
+# Keeping the app in step with the shop
+
+The app follows the website, never the other way round. A sync changes only this repository. `sync.json` holds how far the last sync got.
+
+## 1. Products
+Run these read-only Admin GraphQL queries and save each result to a file.
+
+All active products, every page, 100 at a time:
+`products(first:$first, after:$after, query:"status:active", sortKey:ID){pageInfo{hasNextPage endCursor} nodes{handle title priceRangeV2{minVariantPrice{amount}}}}`
+
+Products changed since `productsThrough`, every page, 50 at a time:
+`products(first:$first, after:$after, query:"status:active updated_at:>='TIME'"){pageInfo{hasNextPage endCursor} nodes{handle title productType createdAt onlineStoreUrl description(truncateAt:400) media(first:4){nodes{preview{image{url}}}} options{name} collections(first:25){nodes{handle}} variants(first:60){nodes{legacyResourceId title price compareAtPrice availableForSale}}}}`
+
+Then: `python3 tools/sync.py --all <files> --changed <files>`. It prints what changed and stops without writing if pages are missing.
+If it lists products as still different, fetch those by handle and run it again.
+
+## 2. Collections
+Compare the handles in `config.js` (`artworks`, `departments`) with the shop's collections. If a collection's address changed (same collection, new handle), change it in `config.js` and add `old: 'new'` to `moved`. Use the shop's title as the artwork name.
+
+## 3. Home screen
+Read the live theme (role MAIN). If its id and `updatedAt` match `sync.json`, skip this step. Otherwise read `templates/index.json`, `sections/header-group.json` and `config/settings_data.json` and compare with `config.js`:
+logo, announcement text and code, free-shipping amount, main photo and button, video section, "Worn Loud" photos and note, "Meet the artist" photo, artwork order, and the accent color (`--acid` in `style.css`).
+Get photo and video addresses from Shopify Files. Keep the note that says model photos are AI-styled whenever those photos are shown. Keep text short enough for a phone. App-only parts (install steps, Best sellers, tabs) stay.
+
+## 4. Check and publish
+Raise the number in `NAME` in `sw.js`. Run `node --check app.js` and `node --check config.js`. Every `#p-` product and `#c-` collection used in `config.js` must exist in `catalog.json`. Update `sync.json`, commit, push to `main`, wait for the Pages build to finish, then open the live app and look at the home screen and one product.
+If nothing changed, change nothing and do not commit.
