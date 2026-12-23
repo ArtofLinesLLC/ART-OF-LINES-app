@@ -65,20 +65,34 @@ async function liveProduct(h) {
 const quiet = f => f.catch(() => {}); // offline or blocked: the built-in catalog keeps working
 
 /* ---------- screens ---------- */
+const file = (f, w) => A.images + f + '?width=' + w;
+const words = (o, link, cta) => `<h2>${esc(o.title)}</h2><p>${esc(o.text)}</p>${cta ? `<a class="btn" href="${link}">${esc(cta)}</a>` : ''}`;
 function home() {
-  const hero = by[A.hero] || products[0];
-  const drop = from('new-arrivals').slice(0, 10), best = from('best-sellers').slice(0, 10);
-  const installed = A.preview || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  view.innerHTML = `<div class="promo">${esc(A.welcomeText)} with ${esc(A.welcomeCode)}</div>
-  <a class="hero" href="#p-${esc(hero.h)}"><img src="${esc(pic(hero, 1000))}" alt="${esc(hero.t)}"><div class="wrap"><h1>Every line has a story</h1><p>Freehand abstract art by one self-taught artist, printed on pieces made just for you.</p><span class="btn">Shop the ${esc(hero.t)}</span></div></a>
+  const H = A.hero, M = A.motion, drop = from('new-arrivals').slice(0, 10), best = from('best-sellers').slice(0, 10);
+  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  view.innerHTML = `<div class="promo">${esc(A.welcomeText)} with ${esc(A.welcomeCode)}<br>Free US shipping over $${A.freeShipping}</div>
+  <a class="hero" href="#p-${esc(H.product)}"><img src="${file(H.image, 1000)}" alt="${esc(H.alt)}"><div><h1>${esc(H.title)}</h1><p>${esc(H.text)}</p><span class="btn">${esc(H.button)}</span></div></a>
+  <div class="wrap"><section><div class="head"><h2>The new drop</h2><a href="#c-new-arrivals">See all</a></div><div class="rail">${drop.map(card).join('')}</div></section></div>
+  ${by[M.product] ? `<section class="duo"><div class="film"><video id="film" src="${M.video}" poster="${file(M.poster, 800)}" muted loop playsinline preload="none" aria-label="${esc(M.title)}"></video><button id="play" aria-label="Play video"></button></div><div>${words(M, '#p-' + M.product, M.button)}</div></section>` : ''}
   <div class="wrap">
-  <section><div class="head"><h2>The new drop</h2><a href="#c-new-arrivals">See all</a></div><div class="rail">${drop.map(card).join('')}</div></section>
+  <section><div class="head"><h2>${esc(A.looks.title)}</h2></div><div class="looks">${A.looks.items.filter(l => by[l[0]]).map(([h, f, alt, name]) => `<a href="#p-${h}"><img src="${file(f, 800)}" alt="${esc(alt)}" loading="lazy"><h3>${esc(name || by[h].t)}</h3><p>${priceHTML(by[h])}</p></a>`).join('')}</div><p class="note">${esc(A.looks.note)}</p></section>
+  <section class="say">${words(A.about, '#c-best-sellers', 'Shop best sellers')}</section>
   <section><div class="head"><h2>Shop by artwork</h2></div><div class="art">${A.artworks.filter(a => from(a[0]).length).map(([h, t, s, x]) => `<a href="#c-${h}"><img src="${esc(pic(by[x] || from(h)[0]))}" alt="" loading="lazy"><div><h3>${esc(t)}</h3><p>${esc(s)}</p></div></a>`).join('')}</div></section>
   ${best.length > 1 ? `<section><div class="head"><h2>Best sellers</h2><a href="#c-best-sellers">See all</a></div><div class="rail">${best.map(card).join('')}</div></section>` : ''}
   </div>
+  <section class="duo"><img src="${file(A.artist.image, 1000)}" alt="${esc(A.artist.alt)}" loading="lazy"><div>${words(A.artist, '#shop', 'Shop the collection')}</div></section>
   ${installed ? '' : `<div class="join"><div class="wrap" style="padding:0"><h2>Keep it on your phone</h2>${installEvent ? '<p>Add the app to your home screen in one tap.</p><button class="btn" id="install">Install the app</button>' : '<p>Add The Art of Lines to your home screen:</p><ol><li>Android: in Chrome, tap the ⋮ menu, scroll down, then tap Install and create shortcut (or Add to Home screen). Choose Install.</li><li>iPhone: in Safari, tap Share, scroll down, then tap Add to Home Screen.</li></ol>'}</div></div>`}
-  <div class="foot"><div class="wrap" style="padding:0"><p>Live Bold! Wear You!</p>${A.preview ? '<p>Preview with 27 of 333 pieces. The full app shows them all.</p>' : ''}<nav aria-label="More">${A.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</nav></div></div>`;
-  quiet(liveArtworks()); quiet(liveCollection('new-arrivals')); quiet(liveCollection('best-sellers'));
+  <div class="foot"><div class="wrap" style="padding:0"><p>Live Bold! Wear You!</p><nav aria-label="More">${A.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</nav></div></div>`;
+  film(); quiet(liveArtworks()); quiet(liveCollection('new-arrivals')); quiet(liveCollection('best-sellers'));
+}
+/* The video loads and plays only while it is on screen, and never by itself for people who turn motion off */
+let filmPaused = matchMedia('(prefers-reduced-motion: reduce)').matches, seen;
+function film() {
+  const v = $('#film'), b = $('#play'); seen?.disconnect(); if (!v) return;
+  const label = () => { b.textContent = v.paused ? 'Play' : 'Pause'; b.setAttribute('aria-label', (v.paused ? 'Play' : 'Pause') + ' video') };
+  v.muted = true; v.onplay = v.onpause = label; label();
+  b.onclick = () => { filmPaused = !v.paused; v.paused ? v.play().catch(() => {}) : v.pause() };
+  seen = new IntersectionObserver(([e]) => { if (!e.isIntersecting) v.pause(); else if (!filmPaused) v.play().catch(() => {}) }, { threshold: .3 }); seen.observe(v);
 }
 const chips = cur => `<div class="chips">${[['', 'Everything'], ...A.departments].filter(([h]) => !h || from(h).length).map(([h, t]) => `<a href="#${h ? 'c-' + h : 'shop'}"${h === cur ? ' aria-current="true"' : ''}>${esc(t)}</a>`).join('')}</div>`;
 function sorted(list) {

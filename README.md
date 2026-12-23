@@ -14,7 +14,7 @@ The Art of Lines shop as an installable phone app. It runs on GitHub Pages, show
 
 | To change | Edit |
 |---|---|
-| Hero product, discount code, free-shipping amount, artworks, departments, links | `config.js` |
+| Home screen photos, video and text, discount code, free-shipping amount, artworks, departments, links | `config.js` |
 | Colors and type | the first lines of `style.css` |
 | App icon | the files in `icons/` (keep the names and sizes) |
 
