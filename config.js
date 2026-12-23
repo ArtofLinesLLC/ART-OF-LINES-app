@@ -10,7 +10,7 @@ window.APP = {
   artworks: [
     ['orbit', 'Orbit', 'Circular, orbiting line work', 'orbit-sports-duffle-bag'],
     ['static', 'Static', 'Layered, stained-glass color', 'static-weekender-bag'],
-    ['thoughts', 'Alien Wisdom', 'A journal you can wear', 'black-thoughts-polo-shirt'],
+    ['thoughts', 'Alien Wisdom', 'Signals, worn out loud', 'black-thoughts-polo-shirt'],
     ['hyperline', 'Hyperline', 'Sharp, fast lines over black', 'hyperline-purple-windbreaker'],
     ['elite-frequency', 'Elite Frequency', 'The newest drawing', 'elite-frequency-graphic-t-shirt'],
     ['akashic', 'Akashic', 'One drawing, tees to shorts', 'akashic-crop-top']
