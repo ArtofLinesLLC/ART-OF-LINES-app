@@ -36,15 +36,22 @@ async function gql(query, variables) {
 const idOf = gid => gid.split('/').pop();
 async function liveCollection(c) {
   if (A.preview || liveDone.has(c)) return; liveDone.add(c);
-  const d = await gql(`query($c:String!){collection(handle:$c){products(first:60,sortKey:CREATED,reverse:true){nodes{handle title productType createdAt availableForSale featuredImage{url} priceRange{minVariantPrice{amount} maxVariantPrice{amount}}}}}}`, { c });
-  let added = 0;
+  const d = await gql(`query($c:String!){collection(handle:$c){title products(first:60,sortKey:CREATED,reverse:true){nodes{handle title productType createdAt availableForSale featuredImage{url} priceRange{minVariantPrice{amount} maxVariantPrice{amount}}}}}}`, { c });
+  let added = rename(c, d.collection?.title);
   for (const n of d.collection?.products.nodes || []) {
     const p = by[n.handle], r = [+n.priceRange.minVariantPrice.amount, +n.priceRange.maxVariantPrice.amount];
-    if (p) { if (!p.c.includes(c)) { p.c.push(c); added++ } continue }
+    if (p) { if (p.t !== n.title) { p.t = n.title; added++ } if (!p.c.includes(c)) { p.c.push(c); added++ } continue }
     const q = { h: n.handle, t: n.title, k: n.productType, d: n.createdAt.slice(0, 10), b: '', i: n.featuredImage ? [n.featuredImage.url] : [], o: [], v: [], r, c: [c] };
     by[q.h] = q; products.unshift(q); added++;
   }
   if (added) refresh();
+}
+// Keep artwork names in step with the collection titles in Shopify
+function rename(c, title) { const a = A.artworks.find(a => a[0] === c); if (!a || !title || a[1] === title) return 0; a[1] = title; return 1 }
+async function liveArtworks() {
+  if (A.preview || liveDone.has('artworks')) return; liveDone.add('artworks');
+  const d = await gql(`{${A.artworks.map((a, n) => `a${n}:collection(handle:${JSON.stringify(a[0])}){title}`).join(' ')}}`);
+  if (A.artworks.map((a, n) => rename(a[0], d[`a${n}`]?.title)).some(Boolean) && last === 'home') refresh();
 }
 async function liveProduct(h) {
   if (A.preview || liveDone.has('p:' + h)) return; liveDone.add('p:' + h);
@@ -71,7 +78,7 @@ function home() {
   </div>
   ${installed ? '' : `<div class="join"><div class="wrap" style="padding:0"><h2>Keep it on your phone</h2>${installEvent ? '<p>Add the app to your home screen in one tap.</p><button class="btn" id="install">Install the app</button>' : '<p>Add The Art of Lines to your home screen:</p><ol><li>Android: in Chrome, tap the ⋮ menu, scroll down, then tap Install and create shortcut (or Add to Home screen). Choose Install.</li><li>iPhone: in Safari, tap Share, scroll down, then tap Add to Home Screen.</li></ol>'}</div></div>`}
   <div class="foot"><div class="wrap" style="padding:0"><p>Live Bold! Wear You!</p>${A.preview ? '<p>Preview with 27 of 333 pieces. The full app shows them all.</p>' : ''}<nav aria-label="More">${A.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</nav></div></div>`;
-  quiet(liveCollection('new-arrivals'));
+  quiet(liveArtworks()); quiet(liveCollection('new-arrivals')); quiet(liveCollection('best-sellers'));
 }
 const chips = cur => `<div class="chips">${[['', 'Everything'], ...A.departments].filter(([h]) => !h || from(h).length).map(([h, t]) => `<a href="#${h ? 'c-' + h : 'shop'}"${h === cur ? ' aria-current="true"' : ''}>${esc(t)}</a>`).join('')}</div>`;
 function sorted(list) {
