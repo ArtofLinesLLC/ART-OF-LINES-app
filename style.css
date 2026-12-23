@@ -21,7 +21,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .btn.wide{width:100%}.btn[disabled]{background:var(--line);color:var(--soft);cursor:default}
 .btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.500px var(--ink)}
 .promo{background:var(--acid);color:#111;font-weight:600;text-align:center;padding:9px 16px;font-size:15px}
-.hero{display:block}.hero img{display:block;width:100%;aspect-ratio:4/5;max-height:68vh;object-fit:cover;object-position:50% 22%}
+.hero{display:block}.hero img{display:block;width:100%;aspect-ratio:4/5;max-height:68vh;object-fit:cover;object-position:50% 12%}
 .hero>div{padding:24px 16px 6px}.hero h1{font-size:clamp(42px,12vw,76px);text-transform:uppercase}.hero p{color:var(--soft);margin:10px 0 18px;max-width:34em}
 .duo>img,.film video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--deep)}.film{position:relative}
 .film button{position:absolute;right:12px;bottom:12px;min-width:72px;min-height:44px;border:0;background:#141415;color:#fff;font-weight:700}
