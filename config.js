@@ -62,13 +62,18 @@ window.APP = {
     'frequency-cotton-pillow': 'capsule-cotton-pillow', 'unique-phase-2-yoga-mat': 'chaos-yoga-mat', 'symmetry-of-chaos-sports-duffle-bag': 'chaos-duffle-bag',
     'symmetry-of-chaos-mens-joggers': 'chaos-mens-joggers', 'press-play-womens-satin-pajama-pants': 'chaos-womens-satin-pajama-pants'
   },
-  departments: [
-    ['new-arrivals', 'New drop'], ['best-sellers', 'Best sellers'], ['womens', 'Women'],
-    ['mens-art-of-lines-collection', 'Men'], ['kids', 'Kids'], ['hoodies', 'Men’s hoodies'],
-    ['sweaters-hoodies', 'Women’s hoodies'], ['jackets', 'Men’s jackets'], ['bombers', 'Women’s jackets'],
-    ['swimsuits', 'Swim'], ['hats', 'Hats'], ['duffle-bag', 'Bags'], ['aol-socks', 'Socks'],
-    ['home-goods', 'Home & living'], ['yoga-mat', 'Yoga mats']
-  ],
+  // The menu, same as the website's (Shopify > Content > Menus > main-menu-stage). [collection, name, [[collection, name], ...]]
+  menu: [
+    ['new-arrivals', 'New Drop'], ['best-sellers', 'Best Sellers'],
+    ['womens', 'Women', [['bombers', 'Jackets & Bombers'], ['sweaters-hoodies', 'Hoodies & Sweaters'], ['t-shirts', 'T-Shirts'], ['women-tops', 'Tops, Tanks & Dresses'],
+      ['womans-pants', 'Pants & Shorts'], ['athletic-gear', 'Activewear'], ['swimsuits', 'Swim'], ['van-style', 'Shoes & Slides']]],
+    ['mens-art-of-lines-collection', 'Men', [['jackets', 'Jackets & Bombers'], ['hoodies', 'Hoodies & Sweaters'], ['t-shirts-1', 'T-Shirts'], ['polo-shirts', 'Polos'],
+      ['pants', 'Pants & Joggers'], ['shorts', 'Shorts & Swim'], ['slides', 'Slides & Slippers']]],
+    ['kids', 'Kids'],
+    ['home-goods', 'Home & Living', [['throw-blankets', 'Throw Blankets'], ['sheets-pillows', 'Pillows & Wall Art'], ['mugs-tumblers', 'Mugs & Drinkware'], ['yoga-mat', 'Yoga Mats'],
+      ['accessories', 'Bags & Accessories'], ['hats', 'Hats']]]
+  ], // "Shop by Artwork" is added from the artworks list above
+  artistLinks: [['Our Story', 'https://theartoflines.com/pages/our-story'], ['Online Gallery', 'https://oncyber.io/artoflines2'], ['OpenSea', 'https://opensea.io/TheArtofLines'], ['Contact Us', 'https://theartoflines.com/pages/contact']],
   links: [
     ['Instagram', 'https://www.instagram.com/theartoflines.com_/'],
     ['TikTok', 'https://www.tiktok.com/@nailahasiya36'],

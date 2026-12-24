@@ -16,7 +16,8 @@ If a product was renamed (same item, new handle: removed and added share variant
 If it lists products as still different, fetch those by handle and run it again.
 
 ## 2. Collections
-Compare the handles in `config.js` (`artworks`, `departments`) with the shop's collections. If a collection's address changed (same collection, new handle), change it in `config.js` and add `old: 'new'` to `moved`. Use the shop's title as the artwork name.
+Compare the handles in `config.js` (`artworks`, `menu`) with the shop's collections. If a collection's address changed (same collection, new handle), change it in `config.js` and add `old: 'new'` to `moved`. Use the shop's title as the artwork name.
+`menu` and `artistLinks` follow the website menu (`main-menu-stage`) too: same names, order and sub-categories.
 `artworks` follows the "Shop by Artwork" list in the website menu (`main-menu-stage`), in the same order. `order` holds the first 12 handles of New Arrivals and Best Sellers in Shopify's own order.
 
 ## 3. Home screen
@@ -27,5 +28,5 @@ Get photo and video addresses from Shopify Files. Keep the note that says model 
 Product page: read `templates/product.json` too. Copy the "See it worn" photos into `worn`, and check the delivery and refund notes in `app.js`.
 
 ## 4. Check and publish
-Raise the number in `NAME` in `sw.js`. Run `node --check app.js` and `node --check config.js`. Every `#p-` product and `#c-` collection used in `config.js` must exist in `catalog.json`. Update `sync.json`, commit, push to `main`, wait for the Pages build to finish, then open the live app and look at the home screen and one product.
+Raise the number in `NAME` in `sw.js`, and the three matching `?v=` numbers in `index.html`. Run `node --check app.js` and `node --check config.js`. Every `#p-` product and `#c-` collection used in `config.js` must exist in `catalog.json`. Update `sync.json`, commit, push to `main`, wait for the Pages build to finish, then open the live app and look at the home screen and one product.
 If nothing changed, change nothing and do not commit.

@@ -99,7 +99,20 @@ function film() {
   b.onclick = () => { filmPaused = !v.paused; v.paused ? v.play().catch(() => {}) : v.pause() };
   seen = new IntersectionObserver(([e]) => { if (!e.isIntersecting) v.pause(); else if (!filmPaused) v.play().catch(() => {}) }, { threshold: .3 }); seen.observe(v);
 }
-const chips = cur => `<div class="chips">${[['', 'Everything'], ...A.departments].filter(([h]) => !h || from(h).length).map(([h, t]) => `<a href="#${h ? 'c-' + h : 'shop'}"${h === cur ? ' aria-current="true"' : ''}>${esc(t)}</a>`).join('')}</div>`;
+const has = m => from(m[0]).length;
+const group = c => A.menu.find(m => m[0] === c || m[2]?.some(x => x[0] === c));
+const chip = (cur, h, t) => `<a href="#${h ? 'c-' + h : 'shop'}"${h === cur ? ' aria-current="true"' : ''}>${esc(t)}</a>`;
+/* Inside Women, Men or Home & Living the row shows that group's categories; otherwise the main ones */
+const chips = cur => { const g = group(cur);
+  return `<div class="chips">${chip(cur, '', 'Everything')}${(g?.[2] ? [[g[0], 'All ' + g[1]], ...g[2]] : A.menu).filter(has).map(m => chip(cur, m[0], m[1])).join('')}</div>` };
+function menu() {
+  const row = (h, t) => `<a href="#c-${h}">${esc(t)}</a>`;
+  const fold = (t, inner) => `<details name="menu"><summary>${esc(t)}</summary><div>${inner}</div></details>`;
+  view.innerHTML = `<nav class="wrap menu" aria-label="Categories"><h1 class="title">Menu</h1>
+  ${A.menu.filter(has).map(([h, t, sub]) => sub ? fold(t, row(h, 'All ' + t) + sub.filter(has).map(m => row(...m)).join('')) : row(h, t)).join('')}
+  ${fold('Shop by Artwork', A.artworks.filter(has).map(a => row(a[0], a[1])).join(''))}
+  ${fold('The Artist', A.artistLinks.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(''))}</nav>`;
+}
 function sorted(list) {
   const lo = p => range(p)[0];
   if (sort === 'new') list = [...list].sort((a, b) => b.d.localeCompare(a.d));
@@ -109,9 +122,11 @@ function sorted(list) {
 }
 const listing = (list) => { const l = sorted(list); return `<div class="bar"><span>${l.length} ${l.length === 1 ? 'piece' : 'pieces'}</span><select id="sort" aria-label="Sort">${[['featured', 'Featured'], ['new', 'Newest'], ['low', 'Price: low to high'], ['high', 'Price: high to low']].map(([v, t]) => `<option value="${v}"${v === sort ? ' selected' : ''}>${t}</option>`).join('')}</select></div><div class="grid">${l.slice(0, shown).map(card).join('')}</div>${l.length > shown ? '<button class="btn ghost more" id="more">Show more</button>' : ''}` };
 function shop(c) {
-  const art = A.artworks.find(a => a[0] === c), dep = A.departments.find(a => a[0] === c);
+  const art = A.artworks.find(a => a[0] === c), g = group(c), sub = g?.[0] !== c && g?.[2]?.find(m => m[0] === c);
+  const name = art?.[1] || (sub ? (/men$/i.test(g[1]) ? g[1] + '’s ' : '') + sub[1] : g?.[1]) || 'Shop';
   const list = c ? from(c) : [...products].sort((a, b) => inStock(b) - inStock(a));
-  view.innerHTML = `<div class="wrap"><h1 class="title">${esc(art?.[1] || dep?.[1] || 'Shop')}</h1>${art ? `<p class="sub">${esc(art[2])}</p>` : ''}${chips(c || '')}${listing(list)}</div>`;
+  view.innerHTML = `<div class="wrap"><h1 class="title">${esc(name)}</h1>${art ? `<p class="sub">${esc(art[2])}</p>` : ''}${chips(c || '')}${listing(list)}</div>`;
+  const at = $('.chips [aria-current]'); if (at) at.parentNode.scrollLeft = at.offsetLeft - 16;
   if (c) quiet(liveCollection(c));
 }
 function search() {
@@ -179,15 +194,17 @@ function refresh() {
   const r = location.hash.slice(1) || 'home', moved = r !== last;
   if (moved) { shown = 24; sort = 'featured'; if (last) scrollTo(0, 0); last = r }
   if (r.startsWith('p-')) product(r.slice(2)); else if (r.startsWith('c-')) shop(r.slice(2));
-  else ({ shop, search, saved: savedView, bag: bagView }[r] || home)();
+  else ({ shop, search, menu, saved: savedView, bag: bagView }[r] || home)();
   if (moved && scrollY) scrollTo(0, 0);
   const tab = r.startsWith('p-') || r.startsWith('c-') || r === 'search' ? 'shop' : r;
   document.querySelectorAll('.tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.title = (r.startsWith('p-') && by[r.slice(2)] ? by[r.slice(2)].t + ' | ' : '') + 'The Art of Lines';
+  $('#menuOpen').setAttribute('aria-expanded', r === 'menu');
   badge();
 }
 addEventListener('hashchange', refresh);
 $('#searchOpen').onclick = () => location.hash = 'search';
+$('#menuOpen').onclick = () => { last === 'menu' ? (history.length > 1 ? history.back() : location.hash = 'home') : location.hash = 'menu' };
 view.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.save) { const h = b.dataset.save, on = saved.includes(h); saved = on ? saved.filter(x => x !== h) : [h, ...saved]; keep('aol-saved', saved);
