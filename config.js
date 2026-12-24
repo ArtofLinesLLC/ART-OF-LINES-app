@@ -38,7 +38,8 @@ window.APP = {
   renamed: {
     'stop-mens-slides': 'capsule-mens-slides', 'stop-womens-slide': 'capsule-womens-slide', 'stop-womens-slip-on-canvas': 'capsule-womens-slip-on-canvas',
     'g-mens-bomber-jacket': 'earth-belongs-to-us-mens-bomber-jacket', 'f-womens-all-over-print-bomber-jacket': 'earth-belongs-to-us-womens-bomber-jacket',
-    'g-womens-all-over-print-hoodie': 'earth-belongs-to-us-womens-hoodie', 'g-womens-slides': 'earth-belongs-to-us-womens-slides'
+    'g-womens-all-over-print-hoodie': 'earth-belongs-to-us-womens-hoodie', 'g-womens-slides': 'earth-belongs-to-us-womens-slides',
+    'flow-mens-bomber-jacket': 'flow-2-mens-bomber-jacket', 'flow-womens-bomber-jacket': 'flow-2-womens-bomber-jacket'
   },
   departments: [
     ['new-arrivals', 'New drop'], ['best-sellers', 'Best sellers'], ['womens', 'Women'],
