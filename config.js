@@ -21,12 +21,31 @@ window.APP = {
     ['prisim-pulse-chiffon-cropped-jacket', 'prisim-pulse-worn-1.jpg', 'Model wearing the Prisim Pulse cropped jacket and track pants under neon lights'],
     ['flow-2-mens-bomber-jacket', 'flow-2-bomber-street-worn.png', 'Man with locs wearing the Flow 2 Men’s Bomber Jacket over a black tee, standing on a dark city street at night']
   ] },
+  // "See it worn" photos on product pages, as on the website
+  worn: {
+    'orbit-cropped-zip-jacket': ['orbit-worn-1.jpg', 'orbit-worn-gold-clean.jpg', 'orbit-worn-street-clean.jpg'],
+    'capsule-bomber-jacket': ['capsule-sleeves-miami.jpg', 'capsule-sleeves-sunlit.jpg', 'capsule-sleeves-shade.jpg'],
+    'revolution-womens-micro-rib-racer-tank-top': ['revolution-tank-worn-1.jpg', 'revolution-tank-worn-2.jpg'],
+    'prisim-pulse-chiffon-cropped-jacket': ['prisim-pulse-worn-1.jpg', 'prisim-pulse-worn-2.jpg'],
+    'prisim-pulse-womens-track-pants': ['prisim-pulse-worn-1.jpg', 'prisim-pulse-worn-2.jpg'],
+    'intellect-drops-crop-hoodie': ['intellect-drops-worn.jpg'], 'intellectual-drip-sweatpants': ['intellect-drops-worn.jpg'],
+    'abstract-marbled-umbrella': ['marbled-umbrella-worn.jpg'], 'hyperline-yellow-windbreaker': ['hyperline-yellow-worn.jpg'],
+    'hyperline-black-n-white-windbreaker': ['hyperline-black-white-street-worn.png'], 'flow-2-mens-bomber-jacket': ['flow-2-bomber-street-worn.png']
+  },
+  // display order from Shopify, refreshed live when the app opens
+  order: {
+    'new-arrivals': ['elite-frequency-graphic-t-shirt', 'elite-frequency-classic-tee', 'orbit-cropped-zip-jacket', 'orbit-bucket-hat', 'orbit-sports-duffle-bag', 'flow-2-mens-bomber-jacket', 'flow-2-womens-bomber-jacket', 'flow-2-ultra-cotton-t-shirt', 'flow-2-rib-shorts', 'liquid-axis-slippers', 'unisex-oversized-plaid-color-block-shirt', 'four-moods-hooded-sweatshirt'],
+    'best-sellers': ['thoughts-cotton-hoodie', 'swirl-phase-7-yoga-mat', 'revolution-womens-micro-rib-racer-tank-top', 'capsule-bomber-jacket', 'prisim-pulse-chiffon-cropped-jacket', 'future-flex-skater-dress', 'thoughts-mineral-washed-crop-hoodie', 'prisim-pulse-womens-track-pants', 'amerikkka-graphic-tee', 'aol-vintage-corduroy-cap', 'logo-trucker-cap', 'rasta-mens-casual-beach-shorts']
+  },
   about: { title: 'Art without boundaries', text: 'Raw, rare, and unapologetically bold. Each piece is a journey. Each design, a statement.' },
   artist: { title: 'Meet the artist', image: 'art-of-lines-artist-at-work.jpg', alt: 'The artist drawing freehand white line art on a black canvas, wearing hand-painted jeans',
     text: 'Born in Brooklyn, NY, raised between Georgia and Virginia, this self-taught artist found her voice through freehand design and abstract expression. Every design begins with a free hand and ends with a vision.' },
   // address, name, line, product whose photo is used, then the collection's own photo if it has one (updates itself from Shopify)
   artworks: [
     ['alien-wisdom', 'Alien Wisdom', 'Signals, worn out loud', 'thoughts-mineral-washed-crop-hoodie', 'https://cdn.shopify.com/s/files/1/0639/6189/1034/collections/3323f4866c4e4910a3f920a00146f74b.png?v=1798057955'],
+    ['flow', 'Flow', 'A dance within the lines', 'flow-2-womens-bomber-jacket'],
+    ['capsule', 'Capsule', '“Never tell me no.”', 'capsule-bomber-jacket'],
+    ['earth-belongs-to-us', 'Earth Belongs to Us', 'Say it out loud. Then wear it.', 'earth-belongs-to-us-mens-bomber-jacket'],
     ['static', 'Static', 'Layered, stained-glass color', 'static-weekender-bag'],
     ['akashic', 'Akashic', 'One drawing, tees to shorts', 'akashic-crop-top'],
     ['hyperline', 'Hyperline', 'Sharp, fast lines over black', 'hyperline-teal-windbreaker'],

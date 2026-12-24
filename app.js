@@ -24,7 +24,8 @@ const priceHTML = p => { const [a, b] = range(p), w = wasPrice(p); return (w ? `
 const heart = h => `<button class="heart" data-save="${esc(h)}" aria-pressed="${saved.includes(h)}" aria-label="Save ${esc(by[h].t)}">${HEART}</button>`;
 const card = p => `<article class="card"><a href="#p-${esc(p.h)}"><span class="pic"><img src="${esc(pic(p))}" alt="" loading="lazy">${
   !inStock(p) ? '<span class="tag out">Sold out</span>' : wasPrice(p) ? '<span class="tag">Sale</span>' : ''}</span><h3>${esc(p.t)}</h3><p>${priceHTML(p)}</p></a>${heart(p.h)}</article>`;
-const from = c => products.filter(p => p.c.includes(c)).sort((a, b) => inStock(b) - inStock(a));
+const rank = (c, p) => { const n = (A.order[c] || []).indexOf(p.h); return n < 0 ? 999 : n };
+const from = c => products.filter(p => p.c.includes(c)).sort((a, b) => inStock(b) - inStock(a) || rank(c, a) - rank(c, b));
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2000) };
 const badge = () => { const n = bag.reduce((s, x) => s + x.q, 0), e = $('#count'); e.hidden = !n; e.textContent = n };
 
@@ -37,7 +38,7 @@ async function gql(query, variables) {
 const idOf = gid => gid.split('/').pop();
 async function liveCollection(c) {
   if (A.preview || liveDone.has(c)) return; liveDone.add(c);
-  const d = await gql(`query($c:String!){collection(handle:$c){title products(first:60,sortKey:CREATED,reverse:true){nodes{handle title productType createdAt availableForSale featuredImage{url} priceRange{minVariantPrice{amount} maxVariantPrice{amount}}}}}}`, { c });
+  const d = await gql(`query($c:String!){collection(handle:$c){title order:products(first:60,sortKey:COLLECTION_DEFAULT){nodes{handle}} products(first:60,sortKey:CREATED,reverse:true){nodes{handle title productType createdAt availableForSale featuredImage{url} priceRange{minVariantPrice{amount} maxVariantPrice{amount}}}}}}`, { c });
   let added = rename(c, d.collection?.title);
   for (const n of d.collection?.products.nodes || []) {
     const p = by[n.handle], r = [+n.priceRange.minVariantPrice.amount, +n.priceRange.maxVariantPrice.amount];
@@ -45,6 +46,8 @@ async function liveCollection(c) {
     const q = { h: n.handle, t: n.title, k: n.productType, d: n.createdAt.slice(0, 10), b: '', i: n.featuredImage ? [n.featuredImage.url] : [], o: [], v: [], r, c: [c] };
     by[q.h] = q; products.unshift(q); added++;
   }
+  const order = (d.collection?.order.nodes || []).map(n => n.handle);
+  if (order.length && order.join() !== (A.order[c] || []).join()) { A.order[c] = order; added++ }
   if (added) refresh();
 }
 // Keep artwork names in step with the collection titles in Shopify
@@ -146,7 +149,10 @@ function product(h) {
   <div class="info"><h1>${esc(p.t)}</h1><p class="price">${v ? (v[3] > v[2] ? `<s>${money(v[3])}</s>` : '') + money(v[2]) : priceHTML(p)}</p>${optsHTML}
   <div class="buy"><button class="btn" id="add" data-id="${v ? v[0] : ''}"${v && v[4] ? '' : ' disabled'}>${esc(label)}</button>${heart(h)}</div>
   <p class="note">Printed to order just for you. <a class="under" href="${A.store}/products/${esc(h)}" target="_blank" rel="noopener">Size chart and full details</a></p>
+  <p class="note"><b>Delivery:</b> Please allow up to 4 weeks on most items. <a class="under" href="${A.store}/policies/shipping-policy" target="_blank" rel="noopener">Shipping details</a></p>
+  <p class="note"><b>30-day refunds:</b> No need to send it back. Sale items excluded. <a class="under" href="${A.store}/policies/refund-policy" target="_blank" rel="noopener">Refund policy</a></p>
   ${p.b ? `<p class="desc">${esc(p.b)}</p>` : ''}</div></div>
+  ${A.worn[h] && !A.preview ? `<div class="wrap"><section><div class="head"><h2>See it worn</h2></div><div class="looks">${A.worn[h].map((f, n) => `<img src="${file(f, 800)}" alt="${esc(p.t)} worn by a model, photo ${n + 1}" loading="lazy">`).join('')}</div><p class="note">${esc(A.looks.note)}</p></section></div>` : ''}
   ${more.length ? `<div class="wrap"><section><div class="head"><h2>Wear it with</h2></div><div class="rail">${more.map(card).join('')}</div></section></div>` : ''}`;
   if (gx) $('.gal').scrollLeft = gx; if (sy) scrollTo(0, sy);
   quiet(liveProduct(h));
@@ -157,7 +163,7 @@ function bagView() {
   const sub = l.reduce((s, x) => s + x.q * x.v[2], 0), left = A.freeShipping - sub;
   const url = `${A.store}/cart/${l.map(x => x.v[0] + ':' + x.q).join(',')}${useCode ? '?discount=' + encodeURIComponent(A.welcomeCode) : ''}`;
   view.innerHTML = `<div class="wrap bagbox"><h1 class="title">Bag</h1>
-  <div class="ship">${left > 0 ? `${money(left)} away from free US shipping` : 'Over the free US shipping mark'}<i><i style="width:${Math.min(100, sub / A.freeShipping * 100)}%"></i></i></div>
+  ${useCode ? '' : `<div class="ship">${left > 0 ? `${money(left)} away from free US shipping` : 'Over the free US shipping mark'}<i><i style="width:${Math.min(100, sub / A.freeShipping * 100)}%"></i></i></div>`}
   ${l.map(x => `<div class="row"><a href="#p-${esc(x.h)}"><img src="${esc(pic(x.p, 300))}" alt=""></a><div><h3>${esc(x.p.t)}</h3><p>${x.v[1] === 'Default Title' ? '' : esc(x.v[1])}</p><div class="qty"><button data-q="-1" data-id="${x.id}" aria-label="One less ${esc(x.p.t)}">−</button><span>${x.q}</span><button data-q="1" data-id="${x.id}" aria-label="One more ${esc(x.p.t)}">+</button></div></div><strong>${money(x.q * x.v[2])}</strong></div>`).join('')}
   <div class="sum"><label><input type="checkbox" id="code"${useCode ? ' checked' : ''}>First order? Apply ${esc(A.welcomeCode)}</label>
   <div class="total"><span>Subtotal</span><span>${money(sub)}</span></div><a class="btn wide" id="checkout" href="${esc(url)}" target="_blank" rel="noopener">Check out</a>
