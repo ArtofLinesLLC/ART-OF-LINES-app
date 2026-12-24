@@ -34,7 +34,7 @@ window.APP = {
   },
   // display order from Shopify, refreshed live when the app opens
   order: {
-    'new-arrivals': ['elite-frequency-graphic-t-shirt', 'elite-frequency-classic-tee', 'orbit-cropped-zip-jacket', 'orbit-bucket-hat', 'orbit-sports-duffle-bag', 'flow-2-mens-bomber-jacket', 'flow-2-womens-bomber-jacket', 'flow-2-ultra-cotton-t-shirt', 'flow-2-rib-shorts', 'liquid-axis-slippers', 'unisex-oversized-plaid-color-block-shirt', 'four-moods-hooded-sweatshirt'],
+    'new-arrivals': ['elite-frequency-graphic-t-shirt', 'elite-frequency-classic-tee', 'orbit-cropped-zip-jacket', 'orbit-bucket-hat', 'orbit-sports-duffle-bag', 'flow-2-mens-windbreaker', 'flow-2-mens-bomber-jacket', 'flow-2-womens-bomber-jacket', 'flow-2-ultra-cotton-t-shirt', 'flow-2-rib-shorts', 'liquid-axis-slippers', 'unisex-oversized-plaid-color-block-shirt'],
     'best-sellers': ['thoughts-cotton-hoodie', 'swirl-phase-7-yoga-mat', 'revolution-womens-micro-rib-racer-tank-top', 'capsule-bomber-jacket', 'prisim-pulse-chiffon-cropped-jacket', 'future-flex-skater-dress', 'thoughts-mineral-washed-crop-hoodie', 'prisim-pulse-womens-track-pants', 'amerikkka-graphic-tee', 'aol-vintage-corduroy-cap', 'logo-trucker-cap', 'rasta-mens-casual-beach-shorts']
   },
   about: { title: 'Art without boundaries', text: 'Raw, rare, and unapologetically bold. Each piece is a journey. Each design, a statement.' },
@@ -42,13 +42,13 @@ window.APP = {
     text: 'Born in Brooklyn, NY, raised between Georgia and Virginia, this self-taught artist found her voice through freehand design and abstract expression. Every design begins with a free hand and ends with a vision.' },
   // address, name, line, product whose photo is used, then the collection's own photo if it has one (updates itself from Shopify)
   artworks: [
-    ['alien-wisdom', 'Alien Wisdom', 'Signals, worn out loud', 'thoughts-mineral-washed-crop-hoodie', 'https://cdn.shopify.com/s/files/1/0639/6189/1034/collections/3323f4866c4e4910a3f920a00146f74b.png?v=1798057955'],
+    ['alien-wisdom', 'Alien Wisdom', 'Signals, worn out loud', 'thoughts-mineral-washed-crop-hoodie', 'https://cdn.shopify.com/s/files/1/0639/6189/1034/collections/art-of-lines-script-hoodie.jpg?v=1798100190'],
     ['flow', 'Flow', 'A dance within the lines', 'flow-2-womens-bomber-jacket'],
     ['capsule', 'Capsule', '“Never tell me no.”', 'capsule-bomber-jacket'],
     ['earth-belongs-to-us', 'Earth Belongs to Us', 'Say it out loud. Then wear it.', 'earth-belongs-to-us-mens-bomber-jacket'],
-    ['static', 'Static', 'Layered, stained-glass color', 'static-weekender-bag'],
-    ['akashic', 'Akashic', 'One drawing, tees to shorts', 'akashic-crop-top'],
-    ['hyperline', 'Hyperline', 'Sharp, fast lines over black', 'hyperline-teal-windbreaker'],
+    ['static', 'Static', 'Layered, stained-glass color', 'static-weekender-bag', 'https://cdn.shopify.com/s/files/1/0639/6189/1034/collections/15660672565277184175_2048_268f3347-ba51-4c84-b45f-809a06a05399.jpg?v=1798100190'],
+    ['akashic', 'Akashic', 'One drawing, tees to shorts', 'akashic-crop-top', 'https://cdn.shopify.com/s/files/1/0639/6189/1034/collections/all-over-print-cotton-crop-top-white-front-6a87e1e29ee98_9949342c-dc9b-48ef-b7a4-0d356c310c41.jpg?v=1798102654'],
+    ['hyperline', 'Hyperline', 'Sharp, fast lines over black', 'hyperline-teal-windbreaker', 'https://cdn.shopify.com/s/files/1/0639/6189/1034/collections/all-over-print-mens-windbreaker-black-front-66d49cfd05f93.jpg?v=1794420948'],
     ['orbit', 'Orbit', 'Circular, orbiting line work', 'orbit-sports-duffle-bag'],
     ['elite-frequency', 'Elite Frequency', 'The newest drawing', 'elite-frequency-graphic-t-shirt']
   ],
@@ -58,7 +58,9 @@ window.APP = {
     'stop-mens-slides': 'capsule-mens-slides', 'stop-womens-slide': 'capsule-womens-slide', 'stop-womens-slip-on-canvas': 'capsule-womens-slip-on-canvas',
     'g-mens-bomber-jacket': 'earth-belongs-to-us-mens-bomber-jacket', 'f-womens-all-over-print-bomber-jacket': 'earth-belongs-to-us-womens-bomber-jacket',
     'g-womens-all-over-print-hoodie': 'earth-belongs-to-us-womens-hoodie', 'g-womens-slides': 'earth-belongs-to-us-womens-slides',
-    'flow-mens-bomber-jacket': 'flow-2-mens-bomber-jacket', 'flow-womens-bomber-jacket': 'flow-2-womens-bomber-jacket', 'flow-rib-shorts': 'flow-2-rib-shorts'
+    'flow-mens-bomber-jacket': 'flow-2-mens-bomber-jacket', 'flow-womens-bomber-jacket': 'flow-2-womens-bomber-jacket', 'flow-rib-shorts': 'flow-2-rib-shorts',
+    'frequency-cotton-pillow': 'capsule-cotton-pillow', 'unique-phase-2-yoga-mat': 'chaos-yoga-mat', 'symmetry-of-chaos-sports-duffle-bag': 'chaos-duffle-bag',
+    'symmetry-of-chaos-mens-joggers': 'chaos-mens-joggers', 'press-play-womens-satin-pajama-pants': 'chaos-womens-satin-pajama-pants'
   },
   departments: [
     ['new-arrivals', 'New drop'], ['best-sellers', 'Best sellers'], ['womens', 'Women'],
