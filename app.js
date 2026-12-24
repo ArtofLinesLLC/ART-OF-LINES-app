@@ -7,7 +7,8 @@ const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catc
 const HEART = '<svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/></svg>';
 let products = [], by = {}, saved = load('aol-saved', []), bag = load('aol-bag', []), useCode = load('aol-code', false);
 let shown = 24, sort = 'featured', term = '', picked = {}, installEvent = null;
-const liveDone = new Set();
+const liveDone = new Set(), now = h => A.renamed?.[h] || h;
+saved = [...new Set(saved.map(now))]; bag = bag.map(x => ({ ...x, h: now(x.h) }));
 
 /* ---------- helpers ---------- */
 const pic = (p, w = 500, n = 0) => {
@@ -168,6 +169,7 @@ let last = '';
 function refresh() {
   const old = location.hash.slice(3), to = location.hash.startsWith('#c-') && A.moved?.[old];
   if (to) history.replaceState(null, '', '#c-' + to);
+  if (location.hash.startsWith('#p-') && now(old) !== old) history.replaceState(null, '', '#p-' + now(old));
   const r = location.hash.slice(1) || 'home', moved = r !== last;
   if (moved) { shown = 24; sort = 'featured'; if (last) scrollTo(0, 0); last = r }
   if (r.startsWith('p-')) product(r.slice(2)); else if (r.startsWith('c-')) shop(r.slice(2));

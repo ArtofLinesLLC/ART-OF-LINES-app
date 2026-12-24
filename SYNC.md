@@ -12,6 +12,7 @@ Products changed since `productsThrough`, every page, 50 at a time:
 `products(first:$first, after:$after, query:"status:active updated_at:>='TIME'"){pageInfo{hasNextPage endCursor} nodes{handle title productType createdAt onlineStoreUrl description(truncateAt:400) media(first:4){nodes{preview{image{url}}}} options{name} collections(first:25){nodes{handle}} variants(first:60){nodes{legacyResourceId title price compareAtPrice availableForSale}}}}`
 
 Then: `python3 tools/sync.py --all <files> --changed <files>`. It prints what changed and stops without writing if pages are missing.
+If a product was renamed (same item, new handle: removed and added share variant ids), add `'old': 'new'` to `renamed` in `config.js`.
 If it lists products as still different, fetch those by handle and run it again.
 
 ## 2. Collections

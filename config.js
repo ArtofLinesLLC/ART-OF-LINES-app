@@ -10,7 +10,7 @@ window.APP = {
   // Home screen, matched to the website theme "Worn Loud (Live)". Photos and video come from Shopify > Content > Files.
   hero: { image: 'orbit-worn-street-clean.jpg', alt: 'Model in the Orbit Cropped Zip Jacket, gold jewelry and zebra-print mask, looking up at the camera on a dark street',
     title: 'Every line has a story', product: 'orbit-cropped-zip-jacket', button: 'Shop the Orbit Jacket',
-    text: 'Freehand abstract art, drawn by one self-taught artist and printed on pieces made just for you. Wearable art for people who refuse to blend in.' },
+    text: 'Freehand abstract art, drawn by one self-taught artist and printed on pieces made just for you. Drawn by hand. Worn out loud. Art for people who refuse to blend in.' },
   motion: { title: 'Alien Wisdom, in motion', text: 'Handwritten phrases and doodled marks from hood to hem. A journal you can wear.', product: 'thoughts-cotton-hoodie', button: 'Shop the Hoodie',
     image: 'art-of-lines-script-hoodie.jpg', imageAlt: 'The Alien Wisdom hoodie covered in handwritten phrases',
     video: 'https://cdn.shopify.com/videos/c/vp/96e6f9121b1d44fe8b81cfc7c511958f/96e6f9121b1d44fe8b81cfc7c511958f.HD-720p-3.0Mbps-106389100.mp4',
@@ -19,7 +19,7 @@ window.APP = {
     ['hyperline-black-n-white-windbreaker', 'hyperline-black-white-street-worn.png', 'Man wearing the Hyperline Black N White Windbreaker with a gold chain, standing on a dark city street at night'],
     ['capsule-bomber-jacket', 'capsule-sleeves-miami.jpg', 'Model wearing the Capsule Bomber Jacket on a pink art deco street'],
     ['prisim-pulse-chiffon-cropped-jacket', 'prisim-pulse-worn-1.jpg', 'Model wearing the Prisim Pulse cropped jacket and track pants under neon lights'],
-    ['flow-mens-bomber-jacket', 'flow-bomber-street-worn.png', 'Man with locs wearing the Flow Men’s Bomber Jacket over a black tee, standing on a dark city street at night']
+    ['flow-2-mens-bomber-jacket', 'flow-2-bomber-street-worn.png', 'Man with locs wearing the Flow 2 Men’s Bomber Jacket over a black tee, standing on a dark city street at night']
   ] },
   about: { title: 'Art without boundaries', text: 'Raw, rare, and unapologetically bold. Each piece is a journey. Each design, a statement.' },
   artist: { title: 'Meet the artist', image: 'art-of-lines-artist-at-work.jpg', alt: 'The artist drawing freehand white line art on a black canvas, wearing hand-painted jeans',
@@ -34,6 +34,12 @@ window.APP = {
     ['elite-frequency', 'Elite Frequency', 'The newest drawing', 'elite-frequency-graphic-t-shirt']
   ],
   moved: { thoughts: 'alien-wisdom' }, // old collection address: new address, so shared links keep working
+  // old product address: new address, so shared links, saved pieces and bags keep working after a rename
+  renamed: {
+    'stop-mens-slides': 'capsule-mens-slides', 'stop-womens-slide': 'capsule-womens-slide', 'stop-womens-slip-on-canvas': 'capsule-womens-slip-on-canvas',
+    'g-mens-bomber-jacket': 'earth-belongs-to-us-mens-bomber-jacket', 'f-womens-all-over-print-bomber-jacket': 'earth-belongs-to-us-womens-bomber-jacket',
+    'g-womens-all-over-print-hoodie': 'earth-belongs-to-us-womens-hoodie', 'g-womens-slides': 'earth-belongs-to-us-womens-slides'
+  },
   departments: [
     ['new-arrivals', 'New drop'], ['best-sellers', 'Best sellers'], ['womens', 'Women'],
     ['mens-art-of-lines-collection', 'Men'], ['kids', 'Kids'], ['hoodies', 'Men’s hoodies'],
