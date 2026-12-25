@@ -135,7 +135,7 @@ function search() {
 }
 function hits() {
   const w = term.toLowerCase().split(/\s+/).filter(Boolean);
-  const l = w.length ? products.filter(p => { const s = (p.t + ' ' + p.k + ' ' + p.c.join(' ')).toLowerCase(); return w.every(x => s.includes(x) || (x.length > 3 && x.endsWith('s') && s.includes(x.slice(0, -1)))) }).sort((a, b) => inStock(b) - inStock(a)) : [];
+  const l = w.length ? products.filter(p => { const s = (p.t + ' ' + p.k + ' ' + p.c.filter(c => c !== 'bags-hats').join(' ')).toLowerCase(); return w.every(x => s.includes(x) || (x.length > 3 && x.endsWith('s') && s.includes(x.slice(0, -1)))) }).sort((a, b) => inStock(b) - inStock(a)) : [];
   $('#hits').innerHTML = !w.length ? `<p class="sub" style="margin-top:0">Popular right now</p><div class="grid">${from('best-sellers').slice(0, 8).map(card).join('')}</div>` : l.length ? listing(l) : `<p class="empty">Nothing matches “${esc(term)}”. Try a product type, like “tee” or “bag”.</p>`;
 }
 function savedView() {
@@ -164,7 +164,7 @@ function product(h) {
   <div class="info"><h1>${esc(p.t)}</h1><p class="price">${v ? (v[3] > v[2] ? `<s>${money(v[3])}</s>` : '') + money(v[2]) : priceHTML(p)}</p>${optsHTML}
   <div class="buy"><button class="btn" id="add" data-id="${v ? v[0] : ''}"${v && v[4] ? '' : ' disabled'}>${esc(label)}</button>${heart(h)}</div>
   <p class="note">Printed to order just for you. <a class="under" href="${A.store}/products/${esc(h)}" target="_blank" rel="noopener">Size chart and full details</a></p>
-  <p class="note"><b>Delivery:</b> Please allow up to 4 weeks on most items. <a class="under" href="${A.store}/policies/shipping-policy" target="_blank" rel="noopener">Shipping details</a></p>
+  <p class="note"><b>Delivery:</b> Many pieces arrive in 7 to 10 days. Some can take up to 4 weeks. <a class="under" href="${A.store}/policies/shipping-policy" target="_blank" rel="noopener">Shipping details</a></p>
   <p class="note"><b>30-day refunds:</b> No need to send it back. Sale items excluded. <a class="under" href="${A.store}/policies/refund-policy" target="_blank" rel="noopener">Refund policy</a></p>
   ${p.b ? `<p class="desc">${esc(p.b)}</p>` : ''}</div></div>
   ${A.worn[h] && !A.preview ? `<div class="wrap"><section><div class="head"><h2>See it worn</h2></div><div class="looks">${A.worn[h].map((f, n) => `<img src="${file(f, 800)}" alt="${esc(p.t)} worn by a model, photo ${n + 1}" loading="lazy">`).join('')}</div><p class="note">${esc(A.looks.note)}</p></section></div>` : ''}

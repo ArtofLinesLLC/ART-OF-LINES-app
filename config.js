@@ -35,7 +35,7 @@ window.APP = {
   // display order from Shopify, refreshed live when the app opens
   order: {
     'new-arrivals': ['elite-frequency-graphic-t-shirt', 'elite-frequency-classic-tee', 'orbit-cropped-zip-jacket', 'orbit-bucket-hat', 'orbit-sports-duffle-bag', 'flow-2-mens-windbreaker', 'flow-2-mens-bomber-jacket', 'flow-2-womens-bomber-jacket', 'flow-2-ultra-cotton-t-shirt', 'flow-2-rib-shorts', 'liquid-axis-slippers', 'unisex-oversized-plaid-color-block-shirt'],
-    'best-sellers': ['thoughts-cotton-hoodie', 'swirl-phase-7-yoga-mat', 'revolution-womens-micro-rib-racer-tank-top', 'capsule-bomber-jacket', 'prisim-pulse-chiffon-cropped-jacket', 'future-flex-skater-dress', 'thoughts-mineral-washed-crop-hoodie', 'prisim-pulse-womens-track-pants', 'amerikkka-graphic-tee', 'aol-vintage-corduroy-cap', 'logo-trucker-cap', 'rasta-mens-casual-beach-shorts']
+    'best-sellers': ['thoughts-cotton-hoodie', 'hyperline-teal-windbreaker', 'capsule-bomber-jacket', 'elite-frequency-graphic-t-shirt', 'prisim-pulse-chiffon-cropped-jacket', 'prisim-pulse-womens-track-pants', 'rasta-mens-casual-beach-shorts', 'thoughts-mineral-washed-crop-hoodie', 'bold-lion-graphic-tee', 'future-flex-skater-dress', 'amerikkka-graphic-tee', 'revolution-womens-micro-rib-racer-tank-top']
   },
   about: { title: 'Art without boundaries', text: 'Raw, rare, and unapologetically bold. Each piece is a journey. Each design, a statement.' },
   artist: { title: 'Meet the artist', image: 'art-of-lines-artist-at-work.jpg', alt: 'The artist drawing freehand white line art on a black canvas, wearing hand-painted jeans',
