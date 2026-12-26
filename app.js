@@ -87,7 +87,7 @@ function home() {
   </div>
   <section class="duo"><img src="${file(A.artist.image, 1000)}" alt="${esc(A.artist.alt)}" loading="lazy"><div>${words(A.artist, '#shop', 'Shop the collection')}</div></section>
   ${installed ? '' : `<div class="join"><div class="wrap" style="padding:0"><h2>Keep it on your phone</h2>${installEvent ? '<p>Add the app to your home screen in one tap.</p><button class="btn" id="install">Install the app</button>' : '<p>Add The Art of Lines to your home screen:</p><ol><li>Android: in Chrome, tap the ⋮ menu, scroll down, then tap Install and create shortcut (or Add to Home screen). Choose Install.</li><li>iPhone: in Safari, tap Share, scroll down, then tap Add to Home Screen.</li></ol>'}</div></div>`}
-  <div class="foot"><div class="wrap" style="padding:0"><p>Live Bold! Wear You!</p><nav aria-label="More">${A.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</nav></div></div>`;
+  <div class="foot"><div class="wrap" style="padding:0"><img src="${file(A.footer.logo, 800)}" alt="The Art of Lines" width="1581" height="613" loading="lazy"><p>${esc(A.footer.text)}</p><p>${esc(A.footer.sign)}</p><nav aria-label="More">${A.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</nav></div></div>`;
   film(); quiet(liveArtworks()); quiet(liveCollection('new-arrivals')); quiet(liveCollection('best-sellers'));
 }
 /* The video loads and plays only while it is on screen, and never by itself for people who turn motion off */

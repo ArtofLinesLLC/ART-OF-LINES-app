@@ -21,8 +21,8 @@ Compare the handles in `config.js` (`artworks`, `menu`) with the shop's collecti
 `artworks` follows the "Shop by Artwork" list in the website menu (`main-menu-stage`), in the same order. `order` holds the first 12 handles of New Arrivals and Best Sellers in Shopify's own order.
 
 ## 3. Home screen
-Read the live theme (role MAIN). If its id and `updatedAt` match `sync.json`, skip this step. Otherwise read `templates/index.json`, `sections/header-group.json` and `config/settings_data.json` and compare with `config.js`:
-logo, announcement text and code, free-shipping amount, main photo and button, video section, "Worn Loud" photos and note, "Meet the artist" photo, artwork order, and the accent color (`--acid` in `style.css`).
+Read the live theme (role MAIN). If its id and `updatedAt` match `sync.json`, skip this step. Otherwise read `templates/index.json`, `sections/header-group.json`, `sections/footer-group.json` and `config/settings_data.json` and compare with `config.js`:
+logo, announcement text and code, free-shipping amount, main photo and button, video section, "Worn Loud" photos and note, "Meet the artist" photo, artwork order, footer logo and text (`footer`), and the accent color (`--acid` in `style.css`).
 Get photo and video addresses from Shopify Files. Keep the note that says model photos are AI-styled whenever those photos are shown. Keep text short enough for a phone. App-only parts (install steps, Best sellers, tabs) stay.
 
 Product page: read `templates/product.json` too. Copy the "See it worn" photos into `worn`, and check the delivery and refund notes in `app.js`.

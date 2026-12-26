@@ -74,6 +74,9 @@ window.APP = {
       ['accessories', 'Bags & Accessories'], ['hats', 'Hats']]]
   ], // "Shop by Artwork" is added from the artworks list above
   artistLinks: [['Our Story', 'https://theartoflines.com/pages/our-story'], ['Online Gallery', 'https://oncyber.io/artoflines2'], ['OpenSea', 'https://opensea.io/TheArtofLines'], ['Contact Us', 'https://theartoflines.com/pages/contact']],
+  // bottom of the home screen, same as the website footer
+  footer: { logo: 'Art-of-Lines-logo-lime-clear.png', sign: 'Live Bold! Wear You!',
+    text: 'Art without boundaries. Expression without limits. A rare collection built to inspire creativity and celebrate the beauty of abstract art — one unique piece at a time.' },
   links: [
     ['Instagram', 'https://www.instagram.com/theartoflines.com_/'],
     ['TikTok', 'https://www.tiktok.com/@nailahasiya36'],
