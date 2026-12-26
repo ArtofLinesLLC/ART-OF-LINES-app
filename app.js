@@ -5,6 +5,7 @@ const money = n => '$' + Number(n).toFixed(2);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
 const HEART = '<svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/></svg>';
+const ARROW = '<svg class="arrow" viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7h21M16 1l6 6-6 6"/></svg>';
 let products = [], by = {}, saved = load('aol-saved', []), bag = load('aol-bag', []), useCode = load('aol-code', false);
 let shown = 24, sort = 'featured', term = '', picked = {}, installEvent = null;
 const liveDone = new Set(), now = h => A.renamed?.[h] || h;
@@ -20,14 +21,15 @@ const pic = (p, w = 500, n = 0) => {
 const range = p => { const x = p.v.length ? p.v.map(v => v[2]) : p.r; return [Math.min(...x), Math.max(...x)] };
 const inStock = p => !p.v.length || p.v.some(v => v[4]);
 const wasPrice = p => { const m = range(p)[0], v = p.v.find(v => v[2] === m); return v && v[3] > m ? v[3] : 0 };
-const priceHTML = p => { const [a, b] = range(p), w = wasPrice(p); return (w ? `<s>${money(w)}</s>` : '') + (a < b ? 'From ' : '') + money(a) };
+const priceHTML = p => { const [a, b] = range(p), w = wasPrice(p); return (w ? `<s>${money(w)}</s>` : '') + (a < b ? 'From ' : '') + money(a) + ' USD' };
 const heart = h => `<button class="heart" data-save="${esc(h)}" aria-pressed="${saved.includes(h)}" aria-label="Save ${esc(by[h].t)}">${HEART}</button>`;
 const card = p => `<article class="card"><a href="#p-${esc(p.h)}"><span class="pic"><img src="${esc(pic(p))}" alt="" loading="lazy">${
   !inStock(p) ? '<span class="tag out">Sold out</span>' : wasPrice(p) ? '<span class="tag">Sale</span>' : ''}</span><h3>${esc(p.t)}</h3><p>${priceHTML(p)}</p></a>${heart(p.h)}</article>`;
 const rank = (c, p) => { const n = (A.order[c] || []).indexOf(p.h); return n < 0 ? 999 : n };
 const from = c => products.filter(p => p.c.includes(c)).sort((a, b) => inStock(b) - inStock(a) || rank(c, a) - rank(c, b));
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2000) };
-const badge = () => { const n = bag.reduce((s, x) => s + x.q, 0), e = $('#count'); e.hidden = !n; e.textContent = n };
+const badge = () => { const n = bag.reduce((s, x) => s + x.q, 0);
+  document.querySelectorAll('.count').forEach(e => { e.hidden = !n; e.textContent = n }) };
 
 /* ---------- live store data (Shopify Storefront API) ---------- */
 async function gql(query, variables) {
@@ -71,24 +73,26 @@ const quiet = f => f.catch(() => {}); // offline or blocked: the built-in catalo
 
 /* ---------- screens ---------- */
 const file = (f, w) => A.images + f + '?width=' + w;
-const words = (o, link, cta) => `<h2>${esc(o.title)}</h2><p>${esc(o.text)}</p>${cta ? `<a class="btn" href="${link}">${esc(cta)}</a>` : ''}`;
+const paras = l => l.map(t => `<p>${t}</p>`).join(''); // website wording from config.js, which may hold bold text and links
+const out = (t, u, c = '') => `<a${c && ` class="${c}"`} href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const dropCard = p => card(p).replace('</p></a>', '</p><span class="pick">Choose options</span></a>');
 function home() {
-  const H = A.hero, M = A.motion, drop = from('new-arrivals').slice(0, 10), best = from('best-sellers').slice(0, 10);
+  const H = A.hero, M = A.motion, T = A.artist, drop = from('new-arrivals').slice(0, 8);
   const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  view.innerHTML = `<div class="promo">${esc(A.welcomeText)} with ${esc(A.welcomeCode)}<br>Free US shipping over $${A.freeShipping}</div>
-  <a class="hero" href="#p-${esc(H.product)}"><img src="${file(H.image, 1000)}" alt="${esc(H.alt)}"><div><h1>${esc(H.title)}</h1><p>${esc(H.text)}</p><span class="btn">${esc(H.button)}</span></div></a>
-  <div class="wrap"><section><div class="head"><h2>The new drop</h2><a href="#c-new-arrivals">See all</a></div><div class="rail">${drop.map(card).join('')}</div></section></div>
-  ${by[M.product] ? `<section class="duo${M.image ? ' trio' : ''}"><div class="film"><video id="film" src="${M.video}" poster="${file(M.poster, 800)}" muted loop playsinline preload="none" aria-label="${esc(M.title)}"></video><button id="play" aria-label="Play video"></button></div>${M.image ? `<img src="${file(M.image, 800)}" alt="${esc(M.imageAlt)}" loading="lazy">` : ''}<div>${words(M, '#p-' + M.product, M.button)}</div></section>` : ''}
+  view.innerHTML = `<a class="hero" href="#p-${esc(H.product)}"><img src="${file(H.image, 1000)}" alt="${esc(H.alt)}"><div><h1>${esc(H.title)}</h1><p>${esc(H.text)}</p><span class="btn">${esc(H.button)}</span></div></a>
+  <div class="wrap"><section class="drop"><h2>The New Drop</h2><div class="rail">${drop.map(dropCard).join('')}</div><a class="all" href="#c-new-arrivals">View all</a></section></div>
+  ${by[M.product] ? `<section class="duo trio"><div class="film"><video id="film" src="${M.video}" poster="${file(M.poster, 800)}" muted loop playsinline preload="none" aria-label="${esc(M.title)}"></video><button id="play" aria-label="Play video"></button></div><img src="${file(M.image, 800)}" alt="${esc(M.imageAlt)}" loading="lazy"><div><h2>${esc(M.title)}</h2><p>${esc(M.text)}</p><a class="btn" href="#p-${esc(M.product)}">${esc(M.button)}</a></div></section>` : ''}
   <div class="wrap">
-  <section><div class="head"><h2>${esc(A.looks.title)}</h2></div><div class="looks">${A.looks.items.filter(l => by[l[0]]).map(([h, f, alt, name]) => `<a href="#p-${h}"><img src="${file(f, 800)}" alt="${esc(alt)}" loading="lazy"><h3>${esc(name || by[h].t)}</h3><p>${priceHTML(by[h])}</p></a>`).join('')}</div><p class="note">${esc(A.looks.note)}</p></section>
-  <section class="say">${words(A.about, '#c-best-sellers', 'Shop best sellers')}</section>
-  <section><div class="head"><h2>Shop by artwork</h2></div><div class="art">${A.artworks.filter(a => from(a[0]).length).map(([h, t, s, x, own]) => `<a href="#c-${h}"><img src="${esc(own ? own + '&width=600' : pic(by[x] || from(h)[0]))}" alt="" loading="lazy"><div><h3>${esc(t)}</h3><p>${esc(s)}</p></div></a>`).join('')}</div></section>
-  ${best.length > 1 ? `<section><div class="head"><h2>Best sellers</h2><a href="#c-best-sellers">See all</a></div><div class="rail">${best.map(card).join('')}</div></section>` : ''}
+  <section><h2>${esc(A.looks.title)}</h2><div class="looks">${A.looks.items.filter(l => by[l[0]]).map(([h, f, alt, name]) => `<a href="#p-${h}"><img src="${file(f, 800)}" alt="${esc(alt)}" loading="lazy"><h3>${esc(name || by[h].t)}</h3><p>${priceHTML(by[h])}</p></a>`).join('')}</div><p class="note">${esc(A.looks.note)}</p></section>
+  <section class="say"><h2>Let customers speak for us</h2>${out('Read our reviews', A.store, 'btn ghost')}</section>
+  <section class="say"><h2>${esc(A.about.title)}</h2>${paras(A.about.paragraphs)}<a class="btn" href="#c-best-sellers">${esc(A.about.button)}</a></section>
+  <section><h2>Shop by Artwork</h2><div class="art">${A.homeArt.map(h => A.artworks.find(a => a[0] === h)).filter(a => a && from(a[0]).length).map(([h, t, s, x, own]) => `<a href="#c-${h}"><img src="${esc(own ? own + '&width=600' : pic(by[x] || from(h)[0]))}" alt="" loading="lazy"><h3>${esc(t)} ${ARROW}</h3></a>`).join('')}</div></section>
   </div>
-  <section class="duo"><img src="${file(A.artist.image, 1000)}" alt="${esc(A.artist.alt)}" loading="lazy"><div>${words(A.artist, '#shop', 'Shop the collection')}</div></section>
-  ${installed ? '' : `<div class="join"><div class="wrap" style="padding:0"><h2>Keep it on your phone</h2>${installEvent ? '<p>Add the app to your home screen in one tap.</p><button class="btn" id="install">Install the app</button>' : '<p>Add The Art of Lines to your home screen:</p><ol><li>Android: in Chrome, tap the ⋮ menu, scroll down, then tap Install and create shortcut (or Add to Home screen). Choose Install.</li><li>iPhone: in Safari, tap Share, scroll down, then tap Add to Home Screen.</li></ol>'}</div></div>`}
-  <div class="foot"><div class="wrap" style="padding:0"><img src="${file(A.footer.logo, 800)}" alt="The Art of Lines" width="1581" height="613" loading="lazy"><p>${esc(A.footer.text)}</p><p>${esc(A.footer.sign)}</p><nav aria-label="More">${A.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</nav></div></div>`;
-  film(); quiet(liveArtworks()); quiet(liveCollection('new-arrivals')); quiet(liveCollection('best-sellers'));
+  <section class="duo artist"><img src="${file(T.image, 1000)}" alt="${esc(T.alt)}" loading="lazy"><div><p class="over">${esc(T.caption)}</p><h2>${esc(T.title)}</h2>${paras(T.paragraphs)}<a class="btn" href="#shop">${esc(T.button)}</a></div></section>
+  <div class="wrap"><section class="say follow"><h2>${esc(A.follow.title)}</h2><p>${A.follow.text}</p>${A.follow.buttons.map(([t, u], n) => out(esc(t), u, 'btn wide' + (n ? ' line' : ''))).join('')}</section>
+  ${installed ? '' : `<section class="keep"><h2>Keep it on your phone</h2>${installEvent ? '<p>Add the app to your home screen in one tap.</p><button class="btn" id="install">Install the app</button>' : '<p>Add The Art of Lines to your home screen:</p><ol><li>Android: in Chrome, tap the ⋮ menu, scroll down, then tap Install and create shortcut (or Add to Home screen). Choose Install.</li><li>iPhone: in Safari, tap Share, scroll down, then tap Add to Home Screen.</li></ol>'}</section>`}</div>
+  <div class="marquee"><div>${`<span>${esc(A.marquee)}</span>`.repeat(10)}</div></div>`;
+  film(); quiet(liveArtworks()); quiet(liveCollection('new-arrivals'));
 }
 /* The video loads and plays only while it is on screen, and never by itself for people who turn motion off */
 let filmPaused = matchMedia('(prefers-reduced-motion: reduce)').matches, seen;
@@ -161,14 +165,14 @@ function product(h) {
   const more = p.c.filter(c => A.artworks.some(a => a[0] === c)).flatMap(from).concat(products.filter(q => q.k === p.k && inStock(q))).filter((q, n, a) => q.h !== h && a.indexOf(q) === n).slice(0, 8);
   const sy = scrollY, gx = $('.gal')?.dataset.h === h ? $('.gal').scrollLeft : 0;
   view.innerHTML = `<div class="pdp"><div><div class="gal" data-h="${esc(h)}" tabindex="0" aria-label="Photos">${imgs.map((s, n) => `<img src="${esc(s)}" alt="${esc(p.t)}, view ${n + 1}">`).join('')}</div>${imgs.length > 1 ? `<div class="dots">Swipe for ${imgs.length} photos</div>` : ''}</div>
-  <div class="info"><h1>${esc(p.t)}</h1><p class="price">${v ? (v[3] > v[2] ? `<s>${money(v[3])}</s>` : '') + money(v[2]) : priceHTML(p)}</p>${optsHTML}
+  <div class="info"><p class="over">The Art of Lines</p><h1>${esc(p.t)}</h1><p class="price">${v ? (v[3] > v[2] ? `<s>${money(v[3])}</s>` : '') + money(v[2]) + ' USD' : priceHTML(p)}</p>${optsHTML}
   <div class="buy"><button class="btn" id="add" data-id="${v ? v[0] : ''}"${v && v[4] ? '' : ' disabled'}>${esc(label)}</button>${heart(h)}</div>
   <p class="note">Printed to order just for you. <a class="under" href="${A.store}/products/${esc(h)}" target="_blank" rel="noopener">Size chart and full details</a></p>
   <p class="note"><b>Delivery:</b> Many pieces arrive in 7 to 10 days. Some can take up to 4 weeks. <a class="under" href="${A.store}/policies/shipping-policy" target="_blank" rel="noopener">Shipping details</a></p>
   <p class="note"><b>30-day refunds:</b> No need to send it back. Sale items excluded. <a class="under" href="${A.store}/policies/refund-policy" target="_blank" rel="noopener">Refund policy</a></p>
   ${p.b ? `<p class="desc">${esc(p.b)}</p>` : ''}</div></div>
-  ${A.worn[h] && !A.preview ? `<div class="wrap"><section><div class="head"><h2>See it worn</h2></div><div class="looks">${A.worn[h].map((f, n) => `<img src="${file(f, 800)}" alt="${esc(p.t)} worn by a model, photo ${n + 1}" loading="lazy">`).join('')}</div><p class="note">${esc(A.looks.note)}</p></section></div>` : ''}
-  ${more.length ? `<div class="wrap"><section><div class="head"><h2>Wear it with</h2></div><div class="rail">${more.map(card).join('')}</div></section></div>` : ''}`;
+  ${(A.worn[h] || A.wornVideo[h]) && !A.preview ? `<div class="wrap"><section><h2>See it worn</h2><div class="looks">${A.wornVideo[h] ? `<video src="${A.wornVideo[h][0]}" poster="${file(A.wornVideo[h][1], 800)}" controls muted loop playsinline preload="none" aria-label="${esc(p.t)} video"></video>` : ''}${(A.worn[h] || []).map((f, n) => `<img src="${file(f, 800)}" alt="${esc(p.t)} worn by a model, photo ${n + 1}" loading="lazy">`).join('')}</div><p class="note">${esc(A.looks.note)}</p></section></div>` : ''}
+  ${more.length ? `<div class="wrap"><section><h2>YOU MAY ALSO LIKE</h2><div class="rail">${more.map(card).join('')}</div></section></div>` : ''}`;
   if (gx) $('.gal').scrollLeft = gx; if (sy) scrollTo(0, sy);
   quiet(liveProduct(h));
 }
@@ -183,6 +187,21 @@ function bagView() {
   <div class="sum"><label><input type="checkbox" id="code"${useCode ? ' checked' : ''}>First order? Apply ${esc(A.welcomeCode)}</label>
   <div class="total"><span>Subtotal</span><span>${money(sub)}</span></div><a class="btn wide" id="checkout" href="${esc(url)}" target="_blank" rel="noopener">Check out</a>
   <p class="note">You pay on The Art of Lines’ secure Shopify checkout. Shipping, tax and any code are worked out there.</p></div></div>`;
+}
+
+/* ---------- top bar and bottom of every screen, as on the website ---------- */
+const ICONS = { Instagram: '<rect x="4" y="4" width="16" height="16" rx="4.500"/><circle cx="12" cy="12" r="3.700"/><path d="M16.600 7.400h.01"/>', TikTok: '<path d="M13 4v11.200a3.300 3.300 0 1 1-3.300-3.300M13 4c.3 2.700 2 4.300 4.700 4.500"/>', X: '<path d="m5 5 14 14M19 5 5 19"/>' };
+function frame() {
+  let n = 0, timer; const box = $('#announce'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = d => { n = (n + d + A.announce.length) % A.announce.length; const [t, u] = A.announce[n]; $('#say').innerHTML = u ? `<a href="${u}">${esc(t)} ${ARROW}</a>` : esc(t) };
+  const run = () => { clearInterval(timer); if (!still) timer = setInterval(() => box.matches(':hover,:focus-within') || show(1), 5000) };
+  box.onclick = e => { const b = e.target.closest('button'); if (b) { show(+b.dataset.step); run() } };
+  show(0); run();
+  $('#end').innerHTML = `<section class="join"><h2>${esc(A.join.title)}</h2><p>${A.join.text}</p>
+  <form action="${A.store}/contact#contact_form" method="post" target="_blank" accept-charset="UTF-8"><input type="hidden" name="form_type" value="customer"><input type="hidden" name="utf8" value="✓"><input type="hidden" name="contact[tags]" value="newsletter"><input type="email" name="contact[email]" placeholder="Email" aria-label="Email" autocomplete="email" autocapitalize="off" required><button aria-label="Subscribe">${ARROW}</button></form></section>
+  <div class="foot"><img src="${file(A.footer.logo, 800)}" alt="The Art of Lines" width="1581" height="613" loading="lazy"><p>${esc(A.footer.text)}</p><p>${esc(A.footer.sign)}</p>
+  <div class="social">${A.social.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener" aria-label="${t}"><svg viewBox="0 0 24 24">${ICONS[t]}</svg></a>`).join('')}</div>
+  <nav aria-label="Help">${A.links.map(([t, u]) => out(t, u)).join('')}</nav><p class="legal">© ${new Date().getFullYear()}, The Art of Lines ${A.legal.map(([t, u]) => out(t, u)).join(' ')}</p></div>`;
 }
 
 /* ---------- routing ---------- */
@@ -202,7 +221,7 @@ function refresh() {
   $('#menuOpen').setAttribute('aria-expanded', r === 'menu');
   badge();
 }
-addEventListener('hashchange', refresh);
+addEventListener('hashchange', refresh); frame();
 $('#searchOpen').onclick = () => location.hash = 'search';
 $('#menuOpen').onclick = () => { last === 'menu' ? (history.length > 1 ? history.back() : location.hash = 'home') : location.hash = 'menu' };
 view.addEventListener('click', e => {

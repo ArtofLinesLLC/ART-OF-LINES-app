@@ -12,27 +12,30 @@
 <link rel="apple-touch-icon" href="icons/aol-center-180.png">
 <link rel="icon" href="icons/aol-center-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
+<div class="announce" id="announce" role="region" aria-label="Announcements"><button data-step="-1" aria-label="Previous announcement">‹</button><p id="say"></p><button data-step="1" aria-label="Next announcement">›</button></div>
 <header class="top">
   <button class="icon" id="menuOpen" aria-label="Menu" aria-expanded="false">
     <svg class="bars" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg>
   </button>
   <a class="brand" href="#home"><img src="https://cdn.shopify.com/s/files/1/0639/6189/1034/files/Art-of-Lines-logo-white-clear.png?width=480" alt="The Art of Lines" width="155" height="60"></a>
-  <button class="icon" id="searchOpen" aria-label="Search">
+  <div class="tools"><button class="icon" id="searchOpen" aria-label="Search">
     <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
   </button>
+  <a class="icon" href="#bag" aria-label="Bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><b class="count" hidden></b></a></div>
 </header>
 <main id="view" tabindex="-1"><p class="loading">Loading the collection…</p></main>
+<footer id="end"></footer>
 <nav class="tabs" aria-label="Main">
   <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
   <a href="#shop" data-tab="shop"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Shop</a>
   <a href="#saved" data-tab="saved"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/></svg>Saved</a>
-  <a href="#bag" data-tab="bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Bag<b id="count" hidden></b></a>
+  <a href="#bag" data-tab="bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Bag<b class="count" hidden></b></a>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="config.js?v=23"></script>
-<script src="app.js?v=23"></script>
+<script src="config.js?v=24"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

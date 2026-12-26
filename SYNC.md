@@ -22,10 +22,10 @@ Compare the handles in `config.js` (`artworks`, `menu`) with the shop's collecti
 
 ## 3. Home screen
 Read the live theme (role MAIN). If its id and `updatedAt` match `sync.json`, skip this step. Otherwise read `templates/index.json`, `sections/header-group.json`, `sections/footer-group.json` and `config/settings_data.json` and compare with `config.js`:
-logo, announcement text and code, free-shipping amount, main photo and button, video section, "Worn Loud" photos and note, "Meet the artist" photo, artwork order, footer logo and text (`footer`), and the accent color (`--acid` in `style.css`).
-Get photo and video addresses from Shopify Files. Keep the note that says model photos are AI-styled whenever those photos are shown. Keep text short enough for a phone. App-only parts (install steps, Best sellers, tabs) stay.
+the order of the sections, logo, announcement text and code, the moving band (`marquee`), the full "Art Without Boundaries", "Meet the Artist", "Watch the line" and "Join the Line" wording, `homeArt`, free-shipping amount, main photo and button, video section, "Worn Loud" photos and note, "Meet the artist" photo, artwork order, footer logo and text (`footer`), and the accent color (`--acid` in `style.css`).
+Get photo and video addresses from Shopify Files. Keep the note that says model photos are AI-styled whenever those photos are shown. Nailah wants the app to look exactly like the website, so use the website's full wording and section order. App-only parts (install steps, tabs, hearts) stay. Never copy customer reviews or names into this repository; the app links to the reviews instead.
 
-Product page: read `templates/product.json` too. Copy the "See it worn" photos into `worn`, and check the delivery and refund notes in `app.js`.
+Product page: read `templates/product.json` too. Copy the "See it worn" photos into `worn` and videos into `wornVideo`, and check the delivery and refund notes in `app.js`.
 
 ## 4. Check and publish
 Raise the number in `NAME` in `sw.js`, and the three matching `?v=` numbers in `index.html`. Run `node --check app.js` and `node --check config.js`. Every `#p-` product and `#c-` collection used in `config.js` must exist in `catalog.json`. Update `sync.json`, commit, push to `main`, wait for the Pages build to finish, then open the live app and look at the home screen and one product.
