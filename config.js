@@ -57,7 +57,9 @@ window.APP = {
     'Check out the Art of Lines <a class="under" href="https://opensea.io/theartoflines" target="_blank" rel="noopener">NFTs</a>'] },
   follow: { title: 'Watch the line become a piece', text: 'Drawings in progress, drop previews, and how you style it. Wearing Art of Lines? Tag <b>#WearTheLine</b> to be featured.',
     buttons: [['Follow on Instagram', 'https://www.instagram.com/theartoflines.com_/'], ['Follow on TikTok', 'https://www.tiktok.com/@nailahasiya36']] },
-  join: { title: 'JOIN THE LINE', text: 'First look at new drops, behind-the-art stories, and 15% off your first order. Use code <b>JOINTHELINE15</b> at checkout.' },
+  join: { title: 'JOIN THE LINE', text: 'First look at new drops, behind-the-art stories, and 15% off your first order. Use code <b>JOINTHELINE15</b> at checkout.',
+    // Shopify only accepts signups typed on the website itself, so the email box opens the website at its own signup (a short page that has it)
+    link: 'https://theartoflines.com/search#:~:text=JOIN%20THE%20LINE' },
   homeArt: ['alien-wisdom', 'flow', 'capsule', 'hyperline', 'static', 'akashic'], // "Shop by Artwork" on the home screen, in the website's order
   // address, name, line, product whose photo is used, then the collection's own photo if it has one (updates itself from Shopify)
   artworks: [

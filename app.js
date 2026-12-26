@@ -198,7 +198,7 @@ function frame() {
   box.onclick = e => { const b = e.target.closest('button'); if (b) { show(+b.dataset.step); run() } };
   show(0); run();
   $('#end').innerHTML = `<section class="join"><h2>${esc(A.join.title)}</h2><p>${A.join.text}</p>
-  <form action="${A.store}/contact#contact_form" method="post" target="_blank" accept-charset="UTF-8"><input type="hidden" name="form_type" value="customer"><input type="hidden" name="utf8" value="✓"><input type="hidden" name="contact[tags]" value="newsletter"><input type="email" name="contact[email]" placeholder="Email" aria-label="Email" autocomplete="email" autocapitalize="off" required><button aria-label="Subscribe">${ARROW}</button></form></section>
+  <a class="mail" href="${esc(A.join.link)}" target="_blank" rel="noopener" aria-label="Sign up with your email on our website"><span>Email</span>${ARROW}</a></section>
   <div class="foot"><img src="${file(A.footer.logo, 800)}" alt="The Art of Lines" width="1581" height="613" loading="lazy"><p>${esc(A.footer.text)}</p><p>${esc(A.footer.sign)}</p>
   <div class="social">${A.social.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener" aria-label="${t}"><svg viewBox="0 0 24 24">${ICONS[t]}</svg></a>`).join('')}</div>
   <nav aria-label="Help">${A.links.map(([t, u]) => out(t, u)).join('')}</nav><p class="legal">© ${new Date().getFullYear()}, The Art of Lines ${A.legal.map(([t, u]) => out(t, u)).join(' ')}</p></div>`;
